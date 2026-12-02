@@ -16,10 +16,12 @@ PANDOC_MIN := "3.6.0"
 GIT_LFS_MIN := "3.0.0"
 
 [doc("Show available recipes")]
+[private]
 default:
     @just --list
 
 [doc("Install dependencies, generator config, and Git LFS assets")]
+[private]
 setup: _preflight
     bun install
     bun update pandoc-ssg
@@ -28,6 +30,7 @@ setup: _preflight
     git lfs pull
 
 [doc("Report system tools and minimum versions needed by this project")]
+[private]
 doctor:
     @just _doctor
 
@@ -144,46 +147,58 @@ _doctor fail_mode="":
     fi
 
 [doc("Install Chromium for browser verification")]
+[private]
 setup-browser: _check-bun
     bun install
     {{PLAYWRIGHT}} install chromium
 
 [doc("Compile content/ into dist/")]
+[private]
 build: _build
 
 [doc("Build, then preview the site over HTTP (Ctrl-C to stop)")]
+[private]
 serve: build
     {{SSG}} serve
 
 [doc("Run the broad live-site readiness gate")]
+[private]
 check: _check-build _check-orphans _check-homology-fixtures _check-links
 
 [doc("Run browser verification over the built site")]
+[private]
 verify: _verify
 
 [doc("Rebuild and validate dist/ for static hosting")]
+[private]
 deploy: check verify
 
 [doc("Run commit-tier QC through the central implementation")]
+[private]
 test-commit:
     @just -f ~/ai-review-ci/justfiles/bun.just -d . test-commit
 
 [doc("Run the push gate: commit checks plus this repo's own site suite")]
+[private]
 test-push:
     @just -f ~/ai-review-ci/justfiles/bun.just -d . test-push
 
 [doc("Run CI acceptance QC through the central implementation")]
+[private]
 test-ci:
     @just -f ~/ai-review-ci/justfiles/bun.just -d . test-ci
 
 [doc("Move pandoc-ssg to the head of its main branch")]
+[private]
 update: _update-generator
 
 [doc("Scaffold a new blog post: just new \"My Post Title\"")]
+[private]
 new TITLE: _check-local-generator
     {{SSG}} new post "{{TITLE}}" --pandoc {{PANDOC}}
 
 [doc("Remove build output")]
+[private]
 clean:
     rm -rf dist
     rm -f content/_data/items/projects.yaml
@@ -264,3 +279,7 @@ _verify: _check-local-generator
 [private]
 _update-generator:
     bun update pandoc-ssg
+
+[doc("Run one test file or an exact case in that file.")]
+test-file file case="":
+    @ai-test-focus --runner bun --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
