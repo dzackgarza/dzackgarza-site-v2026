@@ -198,7 +198,8 @@ notes:
       - Schemes
     description: Phil Engel, Fall 2021
     links:
-      - label: HTML (pending)
+      - label: HTML
+        href: '/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.html'
       - label: PDF
         href: '/assets/pdfs/notes/14-schemes.pdf'
     images:
