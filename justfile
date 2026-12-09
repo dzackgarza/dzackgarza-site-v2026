@@ -23,8 +23,7 @@ default:
 [doc("Install dependencies, generator config, and Git LFS assets")]
 [private]
 setup: _preflight
-    bun install
-    bun update pandoc-ssg
+    bun install --frozen-lockfile
     just _check-local-generator
     just _install-generator-config
     git lfs pull
@@ -149,7 +148,7 @@ _doctor fail_mode="":
 [doc("Install Chromium for browser verification")]
 [private]
 setup-browser: _check-bun
-    bun install
+    bun install --frozen-lockfile
     {{PLAYWRIGHT}} install chromium
 
 [doc("Compile content/ into dist/")]

@@ -35,7 +35,7 @@ Run `just doctor` to print the exact tools found on the current machine, the ver
 `just setup` starts with the same preflight and fails before installing dependencies when a required system tool is missing or below the minimum version.
 
 Run `just setup` once after cloning.
-It runs `bun install` to install the pinned dependency graph from `package.json` and `bun.lock`, verifies the local `node_modules/.bin/pandoc-ssg` executable, installs the tracked generator config from `config/pandoc-ssg/config.toml` into `$XDG_CONFIG_HOME/pandoc-ssg/config.toml` (default: `~/.config/pandoc-ssg/config.toml`), then runs `git lfs pull` to fetch binary assets.
+It runs `bun install --frozen-lockfile` to install the pinned dependency graph from `package.json` and `bun.lock`, verifies the local `node_modules/.bin/pandoc-ssg` executable, installs the tracked generator config from `config/pandoc-ssg/config.toml` into `$XDG_CONFIG_HOME/pandoc-ssg/config.toml` (default: `~/.config/pandoc-ssg/config.toml`), then runs `git lfs pull` to fetch binary assets.
 
 The installed generator config points at the author's central Pandoc toolchain:
 
@@ -46,7 +46,7 @@ The installed generator config points at the author's central Pandoc toolchain:
 Those paths must exist before `just setup` can install the config.
 They are shared author-level Pandoc state, not vendored site assets.
 
-`just setup` does not install the browser runtime used by `just verify`. Run `just setup-browser` only when you need the Playwright Chromium browser for `just verify` or `just deploy`.
+`just setup` does not install the browser runtime used by `just verify`. Run `just setup-browser` only when you need the Playwright Chromium browser for `just verify` or `just deploy`. Both setup recipes leave the lockfile unchanged and refuse an out-of-sync dependency manifest.
 
 `just check` and `just test` also require `lychee` for link checking.
 
