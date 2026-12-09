@@ -215,7 +215,7 @@ talks:
     category: Seminar
     description: Feb 2019 · Society of Undergraduate Mathematics Students, UCSD.
     links:
-      - label: Notes(PDF)
+      - label: Notes (HTML)
         href: '/assets/talks/02-22-2019-GRE-Workshop/General%20Notes.html'
       - label: Slides (HTML)
         href: '/assets/talks/02-22-2019-GRE-Workshop/Slides.html'
