@@ -24,8 +24,8 @@ Navigation, taxonomy chips, page chrome, and any future component substrate are 
 
 The current defaults also use the author's canonical Pandoc filter toolchain via `PANDOC_DIR` for:
 
-- `convert_amsthm_envs.lua`
+- `convert_amsthm_envs.lua` tags fenced theorem-like blocks as proof environments for the stylesheet. The site-owned `amsthm_label.lua` adds their selectable labels.
 
-- `tikzcd.lua`
+- `tikzcd.lua` compiles figures to inline SVG through the shared LaTeX and pdf2svg pipeline. The build sets `PANDOC_DIR` so the filter can find the shared template and styles.
 
 Those filters are not part of `pandoc-ssg`; they are author-level Pandoc tooling.
