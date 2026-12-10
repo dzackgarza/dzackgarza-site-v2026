@@ -1,5 +1,5 @@
 const stage = document.getElementById("svs");
-ctx = stage.getContext("2d");
+const ctx = stage.getContext("2d");
 let x = 10;
 let y = 10;
 const wid = 21;
@@ -10,7 +10,6 @@ const ds = 5;
 let pathColor = "#156289";
 const path = [];
 let trailing = false;
-let selectedIdentification = "torus";
 const pi = Math.PI;
 const cos = Math.cos;
 const sin = Math.sin;
@@ -18,41 +17,33 @@ const rd = Math.round;
 
 const identificationType = {
   torus: (x, y, keycode) => {
-    debugger;
-    // aba^{-1}b^{-1}
     switch (keycode) {
       case 84:
         trailing = !trailing;
         path.length = 0;
         break;
       case 39:
-        // Right
         x = x + ds < width ? x + ds : 0;
         break;
       case 37:
-        // Left
         x = x - ds >= 0 ? x - ds : width - ds;
         break;
       case 38:
-        // Up
         y = y - ds >= 0 ? y - ds : height - ds;
         break;
       case 40:
-        // Down
         y = y + ds < height ? y + ds : 0;
         break;
     }
     return { x: x, y: y };
   },
   rp2: (x, y, keycode) => {
-    // abab
     switch (keycode) {
       case 84:
         trailing = !trailing;
         path.length = 0;
         break;
       case 39:
-        // Right
         if (x + ds >= width) {
           x = 0;
           y = height - y;
@@ -61,7 +52,6 @@ const identificationType = {
         }
         break;
       case 37:
-        // Left
         if (x - ds < 0) {
           x = width - ds;
           y = height - y;
@@ -70,7 +60,6 @@ const identificationType = {
         }
         break;
       case 38:
-        // Up
         if (y - ds < 0) {
           y = height - ds;
           x = width - x;
@@ -79,7 +68,6 @@ const identificationType = {
         }
         break;
       case 40:
-        // Down
         if (y + ds >= height) {
           y = 0;
           x = width - x;
@@ -108,14 +96,13 @@ const drawCenter = (x, y) => {
 };
 
 const redraw = () => {
-  redrawRoots(+$("#roots").val());
+  redrawRoots(Number(rootsInput.value));
   drawRect(x, y, wid, hei);
   drawCenter(x, y);
 };
 
 window.onkeydown = function(event) {
   path.push({ x: x, y: y });
-  // console.log(path.slice(-1)[0])
   const newPosition = identificationType[document.getElementById("Topology").value](x, y, event.keyCode);
   x = newPosition.x;
   y = newPosition.y;
@@ -150,34 +137,16 @@ const redrawRoots = n => {
   drawCenter(x, y);
 };
 
-$("#roots").bind("keyup mouseup", function() {
-  if (+this.value > 0) redrawRoots(+this.value);
-});
-
-$("#colors").change(function() {
-  pathColor = this.value;
-});
-
-const getMousePos = (evt) => {
-  var rect = stage.getBoundingClientRect();
-  return {
-    x: evt.clientX - rect.left,
-    y: evt.clientY - rect.top
-  };
+const rootsInput = document.getElementById("roots");
+function updateRoots() {
+  if (Number(rootsInput.value) > 0) redrawRoots(Number(rootsInput.value));
 }
+rootsInput.addEventListener("keyup", updateRoots);
+rootsInput.addEventListener("mouseup", updateRoots);
 
-//stage.addEventListener(
-  //"click",
-  //function(evt) {
-    //const pos = getMousePos(evt);
-    //x = rd(pos.x);
-    //y = rd(pos.y);
-    //redraw();
-  //},
-  //false
-//);
-
-//selectedIdentification
+document.getElementById("colors").addEventListener("change", event => {
+  pathColor = event.target.value;
+});
 
 drawRect(x, y, wid, hei);
 drawCenter(x, y);
