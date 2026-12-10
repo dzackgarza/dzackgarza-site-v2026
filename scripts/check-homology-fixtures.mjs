@@ -9,7 +9,11 @@ const fixtures = [...HOMOLOGY_FIXTURES, ...FIXTURES_3D];
 for (const fixture of fixtures) {
   const complex = complexFromFixture(fixture);
   assert.deepEqual(cellCounts(complex), fixture.expectedCells, fixture.label);
-  assert.deepEqual(computeHomology(complex).groups.map(formatGroup), fixture.expected, fixture.label);
+  const { groups } = computeHomology(complex);
+  assert.deepEqual(groups.map(formatGroup), fixture.expected, fixture.label);
+  if (fixture.id === "rp2-cellular") {
+    assert.deepEqual(groups[1].torsion, [2n]);
+  }
 }
 
 console.log("Checked " + fixtures.length + " homology fixtures.");
