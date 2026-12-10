@@ -266,7 +266,7 @@ _check-orphans:
 
 [private]
 _check-homology-fixtures:
-    bun scripts/check-homology-fixtures.mjs
+    bun test tests/homology-fixtures.test.js
 
 [doc("Build, then drive a headless browser over every page: fail on JS/console errors, missing landmarks, or MathJax errors (needs the playwright dep + a browser: `just setup-browser`)")]
 [private]
