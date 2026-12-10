@@ -225,7 +225,7 @@
 
     "nth-check": ["nth-check@2.1.1", "", { "dependencies": { "boolbase": "^1.0.0" } }, "sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w=="],
 
-    "pandoc-ssg": ["pandoc-ssg@github:dzackgarza/pandoc-ssg#53504a0", { "dependencies": { "@sveltejs/vite-plugin-svelte": "^5", "env-paths": "^4.0.0", "gray-matter": "^4.0.3", "node-html-parser": "^7.1.0", "playwright": "^1.60.0", "sirv": "^3.0.2", "smol-toml": "^1.9.1", "svelte": "^5", "vite": "^6.4.6", "yaml": "^2.7.0", "zod": "^4.6.7" }, "bin": { "pandoc-ssg": "src/cli.ts" } }, "dzackgarza-pandoc-ssg-53504a0", "sha512-ng79AR2iukvj/TqGwrpSlkSv2xr/SnaWjt6Dy3aMl/Okcbv+kVvI/0XJY+LEv8A4NkQXrkF4R8svvcuPjj4SNA=="],
+    "pandoc-ssg": ["pandoc-ssg@github:dzackgarza/pandoc-ssg#c5469b5", { "dependencies": { "@sveltejs/vite-plugin-svelte": "^5", "env-paths": "^4.0.0", "gray-matter": "^4.0.3", "node-html-parser": "^7.1.0", "playwright": "^1.60.0", "sirv": "^3.0.2", "smol-toml": "^1.9.1", "svelte": "^5", "vite": "^6.4.6", "yaml": "^2.7.0", "zod": "^4.6.7" }, "bin": { "pandoc-ssg": "src/cli.ts" } }, "dzackgarza-pandoc-ssg-c5469b5", "sha512-K/gA5xYy8C5xzQmUr2bwMAYcs4BM1P128mbfY1eiuC/uR5yFxvd0V3w7M+PaJGwotbQ+lPNvbc/v9En3kC8GWw=="],
 
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
