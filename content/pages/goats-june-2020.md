@@ -28,7 +28,7 @@ We plan to hold these on an ongoing/recurring basis, and will update this page w
 
 Saturday, June 6th, 12:00 PM to 5:30 PM EDT
 
-See also [ResearchSeminars.org](https://researchseminars.org/seminar/GOATS) page.
+See also [archived ResearchSeminars.org](https://web.archive.org/web/20220124164252/https://researchseminars.org/seminar/GOATS) page.
 
 ## 11:50 AM EDT: Zoom meeting opens
 
