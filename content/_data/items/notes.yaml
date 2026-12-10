@@ -635,7 +635,11 @@ notes:
     description: All of the exercises from Hartshorne compiled into a single document.
     links:
       - label: Notes (PDF)
-        href: '/assets/pdfs/Hartshorne_Megadoc.pdf'
+        href: '/assets/pdfs/HartshorneMegadoc.pdf'
+      - label: LaTeX source
+        href: '/assets/tex/HartshorneMegadoc.tex'
+      - label: Source with preambles and figures (ZIP)
+        href: '/assets/tex/HartshorneMegadoc-source.zip'
   - title: 'Talbot 2022: Scissors Congruence and Algebraic K-Theory'
     category: Proceedings
     tags:

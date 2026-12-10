@@ -237,6 +237,7 @@ _project-items:
 [private]
 _build: _check-local-generator _project-items
     {{SSG}} build --pandoc {{PANDOC}}
+    python3 -c "from zipfile import ZipFile; ZipFile('dist/assets/tex/HartshorneMegadoc-source.zip').extract('HartshorneMegadoc.tex', 'dist/assets/tex')"
 
 [private]
 _check-build: _check-local-generator _project-items
