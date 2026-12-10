@@ -5,13 +5,11 @@
     "": {
       "name": "dzackgarza-site-v2026",
       "devDependencies": {
-        "@sveltejs/vite-plugin-svelte": "^5",
         "@types/bun": "^1.3.14",
         "node-html-parser": "^7.1.0",
         "pandoc-ssg": "github:dzackgarza/pandoc-ssg",
         "playwright": "^1.60.0",
         "svelte": "^5",
-        "vite": "^6",
       },
     },
   },
