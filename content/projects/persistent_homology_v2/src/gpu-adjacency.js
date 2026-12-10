@@ -1,4 +1,4 @@
-export function createGpuAdjacencyBackend(maxPoints) {
+export function createGpuAdjacencyBackend(maxPoints, dimension = 2) {
   const GPUConstructor = typeof globalThis.GPU === "function" ? globalThis.GPU : globalThis.GPU?.GPU;
   if (typeof GPUConstructor !== "function") {
     throw new Error("GPU.js did not load");
@@ -6,7 +6,7 @@ export function createGpuAdjacencyBackend(maxPoints) {
 
   const gpu = new GPUConstructor();
   const kernel = gpu
-    .createKernel(function adjacency(xs, ys, thresholdSq, count) {
+    .createKernel(function adjacency(xs, ys, zs, thresholdSq, count) {
       const row = this.thread.y;
       const col = this.thread.x;
       if (row >= count || col >= count || row === col) {
@@ -14,7 +14,8 @@ export function createGpuAdjacencyBackend(maxPoints) {
       }
       const dx = xs[row] - xs[col];
       const dy = ys[row] - ys[col];
-      return dx * dx + dy * dy <= thresholdSq ? 1 : 0;
+      const dz = zs[row] - zs[col];
+      return dx * dx + dy * dy + dz * dz <= thresholdSq ? 1 : 0;
     })
     .setOutput([maxPoints, maxPoints]);
 
@@ -26,12 +27,14 @@ export function createGpuAdjacencyBackend(maxPoints) {
       }
       const xs = new Float32Array(maxPoints);
       const ys = new Float32Array(maxPoints);
+      const zs = new Float32Array(maxPoints);
       for (let index = 0; index < points.length; index += 1) {
         xs[index] = points[index].x;
         ys[index] = points[index].y;
+        zs[index] = dimension === 3 ? points[index].z : 0;
       }
 
-      const raw = kernel(xs, ys, threshold * threshold, points.length);
+      const raw = kernel(xs, ys, zs, threshold * threshold, points.length);
       return Array.from({ length: points.length }, (_, row) => {
         const values = new Uint8Array(points.length);
         for (let col = 0; col < points.length; col += 1) {

@@ -1,79 +1,7 @@
+import { completeBipartiteEdges, completeGraphEdges, cycleEdges, graphSimplices } from "../../persistent_homology_v2/src/fixture-complex.js";
+
 function pointsFromCoordinates(coordinates) {
   return coordinates.map(([x, y, z], id) => ({ id, x, y, z, vx: 0, vy: 0, vz: 0 }));
-}
-
-function clonePoints(points) {
-  return points.map((point) => ({ ...point }));
-}
-
-function cloneSimplices(simplices) {
-  return simplices.map((cells) => cells.map((simplex) => [...simplex]));
-}
-
-function edge(a, b) {
-  return a < b ? [a, b] : [b, a];
-}
-
-function edgeKey(a, b) {
-  const [u, v] = edge(a, b);
-  return `${u},${v}`;
-}
-
-function completeGraphEdges(order, offset = 0) {
-  const edges = [];
-  for (let i = 0; i < order; i += 1) {
-    for (let j = i + 1; j < order; j += 1) {
-      edges.push([offset + i, offset + j]);
-    }
-  }
-  return edges;
-}
-
-function cycleEdges(order, offset = 0) {
-  return Array.from({ length: order }, (_, index) => [offset + index, offset + ((index + 1) % order)]);
-}
-
-function completeBipartiteEdges(leftOrder, rightOrder) {
-  const edges = [];
-  for (let left = 0; left < leftOrder; left += 1) {
-    for (let right = 0; right < rightOrder; right += 1) {
-      edges.push([left, leftOrder + right]);
-    }
-  }
-  return edges;
-}
-
-function graphSimplices(vertexCount, sourceEdges) {
-  const vertices = Array.from({ length: vertexCount }, (_, index) => [index]);
-  const edges = sourceEdges.map(([a, b]) => edge(a, b)).sort((left, right) => left[0] - right[0] || left[1] - right[1]);
-  const edgeSet = new Set(edges.map(([a, b]) => edgeKey(a, b)));
-  const hasEdge = (a, b) => edgeSet.has(edgeKey(a, b));
-  const triangles = [];
-  const tetrahedra = [];
-
-  for (let a = 0; a < vertexCount; a += 1) {
-    for (let b = a + 1; b < vertexCount; b += 1) {
-      for (let c = b + 1; c < vertexCount; c += 1) {
-        if (hasEdge(a, b) && hasEdge(a, c) && hasEdge(b, c)) {
-          triangles.push([a, b, c]);
-        }
-      }
-    }
-  }
-
-  for (let a = 0; a < vertexCount; a += 1) {
-    for (let b = a + 1; b < vertexCount; b += 1) {
-      for (let c = b + 1; c < vertexCount; c += 1) {
-        for (let d = c + 1; d < vertexCount; d += 1) {
-          if (hasEdge(a, b) && hasEdge(a, c) && hasEdge(a, d) && hasEdge(b, c) && hasEdge(b, d) && hasEdge(c, d)) {
-            tetrahedra.push([a, b, c, d]);
-          }
-        }
-      }
-    }
-  }
-
-  return [vertices, edges, triangles, tetrahedra];
 }
 
 function ringCoordinates(count, center, radius, zAmplitude = 0.12) {
@@ -132,6 +60,8 @@ const tetrahedronBoundarySimplices = [
 export const FIXTURES_3D = [
   {
     id: "circle-c6",
+    type: "simplicial",
+    expectedCells: [6, 6, 0, 0],
     label: "S^1 = X(C_6)",
     displayTex: "S^1=X(C_6)",
     texLabel: "S^1",
@@ -143,6 +73,8 @@ export const FIXTURES_3D = [
   },
   {
     id: "sphere-boundary",
+    type: "simplicial",
+    expectedCells: [4, 6, 4, 0],
     label: "S^2 = partial Delta^3",
     displayTex: "S^2=\\partial\\Delta^3",
     texLabel: "S^2",
@@ -154,6 +86,8 @@ export const FIXTURES_3D = [
   },
   {
     id: "ball-delta3",
+    type: "simplicial",
+    expectedCells: [4, 6, 4, 1],
     label: "B^3 = Delta^3 = X(K_4)",
     displayTex: "B^3=\\Delta^3=X(K_4)",
     texLabel: "B^3",
@@ -165,6 +99,8 @@ export const FIXTURES_3D = [
   },
   {
     id: "k33-clique",
+    type: "simplicial",
+    expectedCells: [6, 9, 0, 0],
     label: "X(K_{3,3})",
     displayTex: "X(K_{3,3})",
     texLabel: "X(K_{3,3})",
@@ -176,6 +112,8 @@ export const FIXTURES_3D = [
   },
   {
     id: "two-cycles",
+    type: "simplicial",
+    expectedCells: [9, 9, 0, 0],
     label: "X(C_4 sqcup C_5)",
     displayTex: "X(C_4\\sqcup C_5)",
     texLabel: "X(C_4\\sqcup C_5)",
@@ -193,32 +131,4 @@ export function fixtureById(id) {
     throw new Error(`unknown 3D homology fixture ${id}`);
   }
   return fixture;
-}
-
-export function complexFromFixture(fixture) {
-  const simplices = cloneSimplices(fixture.simplices);
-  return {
-    points: clonePoints(fixture.points),
-    threshold: fixture.threshold,
-    adjacency: [],
-    limited: false,
-    limitedAt: "",
-    simplices,
-    homologyLimited: false,
-    homologyLimitedAt: "",
-    homologySimplices: cloneSimplices(fixture.simplices),
-    graphReduction: {
-      removed: 0,
-      vertices: simplices[0].map(([vertex]) => vertex),
-    },
-  };
-}
-
-export function reductionFromFixture(fixture) {
-  const counts = fixture.simplices.map((cells) => cells.length);
-  return {
-    graphRemoved: 0,
-    before: [...counts],
-    after: [...counts],
-  };
 }

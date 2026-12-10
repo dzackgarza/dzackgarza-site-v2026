@@ -116,7 +116,7 @@ function reduceDominatedVertices(adjacency) {
   };
 }
 
-function enumerateFlagSimplices(adjacency, vertexIds, simplexBudget, includeFaces = true, includeTetrahedra = true) {
+export function enumerateFlagSimplices(adjacency, vertexIds, simplexBudget, includeFaces = true, includeTetrahedra = true) {
   const vertices = vertexIds.map((id) => [id]);
   const edges = [];
   const triangles = [];
@@ -634,6 +634,14 @@ export function computeHomology(complex) {
     };
   }
 
+  if (complex.boundaries) {
+    return computeHomologyFromBoundaries(complex.boundaries, {
+      graphRemoved: 0,
+      before: [...complex.cellCounts],
+      after: [...complex.cellCounts],
+    });
+  }
+
   const source = complex.homologySimplices ?? complex.simplices;
   const reduction = coreduceSimplices(source);
   const [vertices, edges, triangles, tetrahedra] = reduction.simplices;
@@ -651,22 +659,25 @@ export function computeHomology(complex) {
   });
 }
 
-export function eulerCharacteristic(complex) {
-  return complex.simplices.reduce(
-    (total, simplices, dimension) => total + (dimension % 2 === 0 ? simplices.length : -simplices.length),
-    0,
-  );
+export function cellCounts(complex) {
+  return complex.cellCounts ?? complex.simplices.map((cells) => cells.length);
 }
 
-export function formatGroup(group) {
-  const pieces = [];
+export function eulerCharacteristic(complex) {
+  return cellCounts(complex).reduce((sum, n, degree) => sum + (degree % 2 === 0 ? n : -n), 0);
+}
+
+export function formatGroup(group, format = "plain") {
+  const tex = format === "tex";
+  const z = tex ? "\\ZZ" : "Z";
+  const parts = [];
   if (group.freeRank === 1) {
-    pieces.push("Z");
+    parts.push(z);
   } else if (group.freeRank > 1) {
-    pieces.push(`Z^${group.freeRank}`);
+    parts.push(tex ? z + "^{" + group.freeRank + "}" : z + "^" + group.freeRank);
   }
-  for (const factor of group.torsion) {
-    pieces.push(`Z/${factor.toString()}`);
+  for (const order of group.torsion) {
+    parts.push(z + "/" + order + (tex ? z : ""));
   }
-  return pieces.length === 0 ? "0" : pieces.join(" + ");
+  return parts.length ? parts.join(tex ? " \\oplus " : " + ") : "0";
 }

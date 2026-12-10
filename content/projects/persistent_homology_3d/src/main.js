@@ -1,6 +1,8 @@
-import { buildRipsComplex, computeHomology } from "../../persistent_homology_v2/src/homology.js";
-import { createGpuAdjacencyBackend3D } from "./gpu-adjacency-3d.js";
-import { FIXTURES_3D, complexFromFixture, fixtureById } from "./fixtures-3d.js";
+import { complexFromFixture } from "../../persistent_homology_v2/src/fixture-complex.js";
+import { renderHomology, updateFixtureReadout } from "../../persistent_homology_v2/src/readout.js";
+import { buildRipsComplex, cellCounts } from "../../persistent_homology_v2/src/homology.js";
+import { createGpuAdjacencyBackend } from "../../persistent_homology_v2/src/gpu-adjacency.js";
+import { FIXTURES_3D, fixtureById } from "./fixtures-3d.js";
 import { advancePointCloud3D, generatePointCloud3D } from "./points-3d.js";
 import { createRenderer3D } from "./renderer-3d.js";
 
@@ -34,14 +36,6 @@ const els = {
   },
 };
 
-const KATEX_OPTIONS = {
-  displayMode: false,
-  throwOnError: false,
-  macros: {
-    "\\ZZ": "\\mathbb{Z}",
-  },
-};
-
 let seed = 20260630;
 let points = generatePointCloud3D(Number(els.pointsInput.value), seed);
 let threshold = Number(els.thresholdInput.value);
@@ -50,7 +44,7 @@ let paused = false;
 let activeFixture = null;
 let lastCompute = 0;
 let lastTopologyRefresh = 0;
-const adjacencyBackend = createGpuAdjacencyBackend3D(128);
+const adjacencyBackend = createGpuAdjacencyBackend(128, 3);
 let complex = buildRipsComplex(points, threshold, { adjacencyBackend, includeHomology: true });
 let topologyDirty = true;
 
@@ -66,108 +60,6 @@ for (const fixture of FIXTURES_3D) {
 els.fixtureSelect.value = FIXTURES_3D[0].id;
 await els.fixtureSelect.updateComplete;
 
-function setStatus(text, mode = "") {
-  els.status.textContent = text;
-  els.status.className = mode;
-}
-
-function renderMath(element, tex) {
-  if (window.katex === undefined) {
-    throw new Error("KaTeX failed to load before homology display rendering");
-  }
-  element.dataset.tex = tex;
-  window.katex.render(tex, element, KATEX_OPTIONS);
-}
-
-function groupToTex(group) {
-  const pieces = [];
-  if (group.freeRank === 1) {
-    pieces.push("\\ZZ");
-  } else if (group.freeRank > 1) {
-    pieces.push(`\\ZZ^{${group.freeRank}}`);
-  }
-  for (const factor of group.torsion) {
-    pieces.push(`\\ZZ/${factor.toString()}\\ZZ`);
-  }
-  return pieces.length === 0 ? "0" : pieces.join(" \\oplus ");
-}
-
-function cohomologyGroupsFromHomology(groups) {
-  return groups.map((group, index) => ({
-    freeRank: group.freeRank,
-    torsion: index === 0 ? [] : [...(groups[index - 1]?.torsion ?? [])],
-  }));
-}
-
-function cohomologyExpression(groups, spaceTex) {
-  const terms = cohomologyGroupsFromHomology(groups).map(groupToTex).join(" \\rightarrow ");
-  return `\\tau_{\\leq 2} H^*(${spaceTex}; \\ZZ) = ${terms}`;
-}
-
-function countExponent(count, dimension) {
-  if (complex.limitedAt === "faces" && dimension >= 2) {
-    return "?";
-  }
-  if (complex.limitedAt === "tetrahedra" && dimension >= 3) {
-    return "?";
-  }
-  return count.toString();
-}
-
-function chainComplexExpression(counts) {
-  const terms = counts.map((count, dimension) => `\\ZZ^{${countExponent(count, dimension)}}`);
-  return `\\tau_{\\leq 3}\\operatorname{VR}_\\bullet(${spaceTex()}) = ${terms[0]} \\leftarrow ${terms[1]} \\leftarrow ${terms[2]} \\leftarrow ${terms[3]}`;
-}
-
-function parseGroupText(text) {
-  if (text === "0") {
-    return { freeRank: 0, torsion: [] };
-  }
-
-  return text.split(/\s*\+\s*/).reduce(
-    (group, piece) => {
-      if (piece === "Z") {
-        group.freeRank += 1;
-        return group;
-      }
-      if (piece.startsWith("Z^")) {
-        group.freeRank += Number(piece.slice(2));
-        return group;
-      }
-      if (piece.startsWith("Z/")) {
-        group.torsion.push(BigInt(piece.slice(2)));
-        return group;
-      }
-      throw new Error(`unknown fixture group notation ${piece}`);
-    },
-    { freeRank: 0, torsion: [] },
-  );
-}
-
-function expectedHomologyGroups(fixture) {
-  return fixture.expected.map(parseGroupText);
-}
-
-function groupsEqual(left, right) {
-  return (
-    left.freeRank === right.freeRank &&
-    left.torsion.length === right.torsion.length &&
-    left.torsion.every((factor, index) => factor.toString() === right.torsion[index].toString())
-  );
-}
-
-function groupListsEqual(left, right) {
-  return left.length === right.length && left.every((group, index) => groupsEqual(group, right[index]));
-}
-
-function spaceTex() {
-  return activeFixture?.texLabel ?? "X_t";
-}
-
-function cellCounts() {
-  return complex.cellCounts === undefined ? complex.simplices.map((cells) => cells.length) : complex.cellCounts;
-}
-
 function updateControlLabels() {
   const count = points.length;
   if (count > Number(els.pointsInput.max)) {
@@ -180,60 +72,15 @@ function updateControlLabels() {
   els.gpuMode.textContent = adjacencyBackend.mode;
 }
 
-function updateCounts() {
-  const counts = cellCounts();
-  renderMath(els.chain, chainComplexExpression(counts));
-  els.cellCount.textContent = counts.join(" / ");
-  const chi = counts.reduce((total, count, dimension) => total + (dimension % 2 === 0 ? count : -count), 0);
-  els.euler.textContent = chi.toLocaleString();
-  if (activeFixture !== null) {
-    els.density.textContent = "fixture complex";
-    return;
-  }
-  const removed = complex.graphReduction?.removed;
-  els.density.textContent = removed === undefined ? "3D adjacency" : `3D adjacency / ${removed} collapsed`;
-}
-
-function updateFixtureReadout(fixture, result) {
-  if (fixture === null) {
-    els.fixture.name.textContent = "Live cloud";
-    els.fixture.oracle.textContent = "-";
-    els.fixture.expected.textContent = "-";
-    delete els.fixture.name.dataset.tex;
-    delete els.fixture.oracle.dataset.tex;
-    delete els.fixture.expected.dataset.tex;
-    els.fixture.result.textContent = "-";
-    els.fixture.result.className = "";
-    return;
-  }
-
-  const expectedCohomology = cohomologyGroupsFromHomology(expectedHomologyGroups(fixture));
-  const actualCohomology = cohomologyGroupsFromHomology(result.groups);
-  const matches = groupListsEqual(expectedCohomology, actualCohomology);
-  renderMath(els.fixture.name, fixture.displayTex);
-  renderMath(els.fixture.oracle, fixture.oracleTex);
-  renderMath(els.fixture.expected, cohomologyExpression(expectedHomologyGroups(fixture), fixture.texLabel));
-  els.fixture.result.textContent = matches ? "Match" : "Mismatch";
-  els.fixture.result.className = matches ? "is-pass" : "is-fail";
-}
-
 function recomputeHomology() {
-  updateCounts();
-  if (complex.homologyLimited) {
-    setStatus("Reduce density", "is-blocked");
-    renderMath(els.cohomology, `\\tau_{\\leq 2} H^*(${spaceTex()}; \\ZZ) = \\text{not computed}`);
-    els.snfTime.textContent = "-";
-    updateFixtureReadout(activeFixture, { groups: [] });
-    return null;
-  }
-
-  setStatus("Computing", "is-hot");
-  const result = computeHomology(complex);
-  renderMath(els.cohomology, cohomologyExpression(result.groups, spaceTex()));
-  els.snfTime.textContent = `${Math.round(result.elapsedMs)} ms`;
-  updateFixtureReadout(activeFixture, result);
-  setStatus("Ready");
-  return result;
+  els.cellCount.textContent = cellCounts(complex).join(" / ");
+  const removed = complex.graphReduction?.removed;
+  const density = removed === undefined ? "3D adjacency" : `3D adjacency / ${removed} collapsed`;
+  return renderHomology(els, complex, activeFixture, {
+    chainLabel: "VR",
+    liveSpace: "X_t",
+    density: activeFixture ? "fixture complex" : density,
+  });
 }
 
 function rebuildComplex(forceHomology = false) {
@@ -262,7 +109,7 @@ function rebuildComplex(forceHomology = false) {
 
 function clearFixtureMode() {
   activeFixture = null;
-  updateFixtureReadout(null, null);
+  updateFixtureReadout(els, null, null);
 }
 
 function resetCloud(count) {
