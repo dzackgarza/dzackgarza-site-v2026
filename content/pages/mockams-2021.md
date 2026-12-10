@@ -87,7 +87,7 @@ This is the website for the summer 2021 iteration of the Mock AMS conference at 
 
 ## Code of Conduct
 
-> Adapted from  <https://conferences.math.mtu.edu/pint2021/coc/>, <https://cms.math.ca/about-the-cms/governance/standing-policies/>, and <http://ncngt.org/>
+> Adapted from  [the 2021 PinT workshop code of conduct](https://web.archive.org/web/20260618164849/https://conferences.math.mtu.edu/pint2021/coc/), <https://cms.math.ca/about-the-cms/governance/standing-policies/>, and <http://ncngt.org/>
 
 - Other attendees and speakers are your friends and colleagues, so please treat them in an accordingly respectful manner!
   In particular, please refrain from offensive or unwelcome comments/questions/discussions.
