@@ -72,14 +72,13 @@ _doctor fail_mode="":
         local version_command="$4"
         local version_regex="$5"
 
-        if ! command -v "$command_name" >/dev/null 2>&1; then
+        local path output version
+        if ! path="$(type -P "$command_name")"; then
             printf 'missing: %s >= %s\n' "$name" "$min_version"
             errors=$((errors + 1))
             return
         fi
 
-        local path output version
-        path="$(command -v "$command_name")"
         if ! output="$(bash -lc "$version_command" 2>&1)"; then
             printf 'broken:  %s at %s (version command failed)\n' "$name" "$path"
             printf '%s\n' "$output"
@@ -132,8 +131,8 @@ _doctor fail_mode="":
     fi
 
     printf '\nOptional check/test tool:\n'
-    if command -v lychee >/dev/null 2>&1; then
-        printf 'ok:      lychee at %s\n' "$(command -v lychee)"
+    if lychee_path="$(type -P lychee)"; then
+        printf 'ok:      lychee at %s\n' "$lychee_path"
     else
         printf 'missing: lychee (required by just check/test, not by just setup)\n'
     fi
@@ -208,11 +207,11 @@ _preflight:
 
 [private]
 _check-bun:
-    @command -v bun >/dev/null || { echo "Missing required tool: bun; run 'just doctor'"; exit 1; }
+    @bun --version >/dev/null
 
 [private]
 _check-local-generator:
-    @test -x node_modules/.bin/pandoc-ssg || { echo "Missing installed pandoc-ssg CLI: run 'just setup'"; exit 1; }
+    @if ! test -x node_modules/.bin/pandoc-ssg; then echo "Missing installed pandoc-ssg CLI: run 'just setup'" >&2; exit 1; fi
 
 [private]
 _install-generator-config:
@@ -223,9 +222,9 @@ _install-generator-config:
     config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
     target_dir="$config_home/pandoc-ssg"
     target="$target_dir/config.toml"
-    test -f "$template" || { echo "Missing tracked pandoc-ssg generator config: $template"; exit 1; }
-    test -d "$HOME/.pandoc" || { echo "Missing required pandoc config checkout: $HOME/.pandoc"; exit 1; }
-    test -f "$HOME/.pandoc/styles/macros/mathjax-sources.txt" || { echo "Missing MathJax macro manifest: $HOME/.pandoc/styles/macros/mathjax-sources.txt"; exit 1; }
+    if ! test -f "$template"; then echo "Missing tracked pandoc-ssg generator config: $template" >&2; exit 1; fi
+    if ! test -d "$HOME/.pandoc"; then echo "Missing required pandoc config checkout: $HOME/.pandoc" >&2; exit 1; fi
+    if ! test -f "$HOME/.pandoc/styles/macros/mathjax-sources.txt"; then echo "Missing MathJax macro manifest: $HOME/.pandoc/styles/macros/mathjax-sources.txt" >&2; exit 1; fi
     mkdir -p "$target_dir"
     sed "s#__HOME__#$HOME#g" "$template" > "$target"
     echo "Installed pandoc-ssg generator config: $target"
@@ -259,7 +258,7 @@ _check-links: _check-lychee _build
 
 [private]
 _check-lychee:
-    @command -v lychee >/dev/null || { echo "Missing required tool for just check/test: lychee"; exit 1; }
+    @lychee --version >/dev/null
 
 [doc("pandoc-ssg's `check` validates that internal links *resolve*, but not that a page is linked *to* by anything — a page can build, sit in the sitemap, and still be reachable only by typing its URL.")]
 [private]

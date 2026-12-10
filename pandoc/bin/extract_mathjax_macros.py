@@ -36,7 +36,6 @@ class MacroDef(NamedTuple):
     body: str
 
 
-# Shims for MathJax-only primitives the LaTeX sources assume from packages.
 MATHJAX_SHIMS = (
     MacroDef("coloneqq", 0, r"\mathrel{\vcenter{:}}="),
     MacroDef("qty", 1, r"\left( {#1} \right)"),
@@ -143,7 +142,7 @@ def _extract_opt_arg_count(raw: str, pos: int) -> tuple[int, int]:
                 n = int(raw[pos + 1 : close])
                 return n, close + 1
             except ValueError:
-                pass
+                return 0, pos
     return 0, pos
 
 
