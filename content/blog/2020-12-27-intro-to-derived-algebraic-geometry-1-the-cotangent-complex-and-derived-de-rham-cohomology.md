@@ -19,7 +19,7 @@ site:
 
 # The Cotangent Complex and Derived de Rham Cohomology
 
-- Reference: [MSRI Workshop on Derived AG, Birational Geometry, Moduli Spaces](https://www.msri.org/workshops/862/schedules/25958).
+- Reference: [MSRI Workshop on Derived AG, Birational Geometry, Moduli Spaces](https://www.mathinstitutes.org/videos/14879).
 
 - Specific Video: <https://www.youtube.com/watch?v=zRPa-VAvl6Q>
 
