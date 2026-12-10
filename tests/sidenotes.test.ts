@@ -3,13 +3,16 @@ import { spawnSync } from "node:child_process";
 import { parse } from "node-html-parser";
 
 function render(markdown: string) {
-  return spawnSync(process.env.PANDOC || "pandoc", [
-    "-f", "markdown", "-t", "html5", "--wrap=none", "--lua-filter=pandoc/filters/sidenotes.lua",
-  ], { input: markdown, encoding: "utf8" });
+  return spawnSync(
+    process.env.PANDOC ?? "pandoc",
+    ["-f", "markdown", "-t", "html5", "--wrap=none", "--lua-filter=pandoc/filters/sidenotes.lua"],
+    { input: markdown, encoding: "utf8" },
+  );
 }
 
 test("a reference resolves to the numbered figure inside its local sidenote", () => {
-  const { stdout, stderr, status } = render(String.raw`See \cref{fig:second}.^[See ![First](/one.png){#fig:first .margin-image}.]
+  const { stdout, stderr, status } =
+    render(String.raw`See \cref{fig:second}.^[See ![First](/one.png){#fig:first .margin-image}.]
 
 Here^[See ![Second *diagram*](/two.png){#fig:second .margin-image}.] ends here.`);
   expect(stderr).toBe("");
