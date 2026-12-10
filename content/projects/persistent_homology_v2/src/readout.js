@@ -19,7 +19,7 @@ function renderMath(element, tex) {
 function cohomologyGroupsFromHomology(groups) {
   return groups.map((group, index) => ({
     freeRank: group.freeRank,
-    torsion: index === 0 ? [] : [...(groups[index - 1]?.torsion ?? [])],
+    torsion: index === 0 ? [] : [...groups[index - 1].torsion],
   }));
 }
 

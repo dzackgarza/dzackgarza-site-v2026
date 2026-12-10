@@ -216,11 +216,11 @@ function mergeSimplices(base, extras) {
   return merged;
 }
 
-function manualSimplices(options) {
-  const tetrahedra = (options.manualTetrahedra ?? []).map(normalizeSimplex);
-  const faces = [...(options.manualFaces ?? []).map(normalizeSimplex), ...tetrahedra.flatMap(facesOf)];
+function manualSimplices({ manualEdges = [], manualFaces = [], manualTetrahedra = [] }) {
+  const tetrahedra = manualTetrahedra.map(normalizeSimplex);
+  const faces = [...manualFaces.map(normalizeSimplex), ...tetrahedra.flatMap(facesOf)];
   const edges = [
-    ...(options.manualEdges ?? []).map(normalizeSimplex),
+    ...manualEdges.map(normalizeSimplex),
     ...faces.flatMap(facesOf),
     ...tetrahedra.flatMap((simplex) => facesOf(simplex).flatMap(facesOf)),
   ];
@@ -236,11 +236,12 @@ function manualSimplices(options) {
 export function buildRipsComplex(points, threshold, options = {}) {
   const adjacency = options.adjacencyBackend?.compute(points, threshold) ?? buildCpuAdjacency(points, threshold);
   const manual = manualSimplices(options);
+  const { visualSimplexBudget = 36000, homologySimplexBudget = 80000 } = options;
   const allVertices = Array.from({ length: points.length }, (_, i) => i);
   const visual = enumerateFlagSimplices(
     adjacency,
     allVertices,
-    options.visualSimplexBudget ?? 36000,
+    visualSimplexBudget,
     options.includeVisualFaces !== false,
     options.includeVisualTetrahedra !== false,
   );
@@ -253,7 +254,7 @@ export function buildRipsComplex(points, threshold, options = {}) {
   const includeHomology = options.includeHomology !== false;
   const graphReduction = includeHomology && !manual.hasManualCells ? reduceDominatedVertices(adjacency) : null;
   const homology = includeHomology
-    ? enumerateFlagSimplices(adjacency, graphReduction?.vertices ?? allVertices, options.homologySimplexBudget ?? 80000, true, true)
+    ? enumerateFlagSimplices(adjacency, graphReduction?.vertices ?? allVertices, homologySimplexBudget, true, true)
     : null;
   const homologySimplices =
     homology === null
@@ -273,8 +274,8 @@ export function buildRipsComplex(points, threshold, options = {}) {
     limited: visual.limited,
     limitedAt: visual.limitedAt,
     simplices: visualSimplices,
-    homologyLimited: homology?.limited ?? false,
-    homologyLimitedAt: homology?.limitedAt ?? "",
+    homologyLimited: homology !== null && homology.limited,
+    homologyLimitedAt: homology === null ? "" : homology.limitedAt,
     homologySimplices,
     graphReduction,
   };
@@ -653,7 +654,7 @@ export function computeHomology(complex) {
   ];
 
   return computeHomologyFromBoundaries(boundaries, {
-    graphRemoved: complex.graphReduction?.removed ?? 0,
+    graphRemoved: complex.graphReduction ? complex.graphReduction.removed : 0,
     before: reduction.before,
     after: reduction.after,
   });
