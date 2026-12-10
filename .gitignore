@@ -3,3 +3,4 @@ dist/
 content/_data/items/projects.yaml
 node_modules/
 *.log
+content/assets/tex/HartshorneMegadoc.tex

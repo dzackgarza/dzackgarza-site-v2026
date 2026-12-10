@@ -1,0 +1,95 @@
+name: Site
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      QC_ENFORCEMENT: all
+      DIFF_COVER_BASE: ${{ github.event.before }}
+      SITE_CHECK_URL: http://127.0.0.1:8765/
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.4'
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3
+        with:
+          just-version: '1.59.0'
+      - uses: pandoc/actions/setup@86321b6dd4675f5014c611e05088e10d4939e09e
+        with:
+          version: '3.10'
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: lychee@0.24.2
+      - name: Install site and shared checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
+          mkdir -p "$HOME/texmf/tex/lualatex/luahyperbolic"
+          curl -fsSL https://github.com/dmegy/luahyperbolic/archive/1c6e625089ca4847e75ebc7e514679cfc30c9b1d.tar.gz |
+            tar -xz --strip-components=1 -C "$HOME/texmf/tex/lualatex/luahyperbolic" --wildcards '*/luahyperbolic.sty' '*/lua'
+          kpsewhich luahyperbolic.sty
+          git init -q "$HOME/ai-review-ci"
+          git -C "$HOME/ai-review-ci" fetch --depth 1 https://github.com/dzackgarza/ai-review-ci.git 4641edf73a5d5ff2f27d8fc618dc945e47b67b32
+          git -C "$HOME/ai-review-ci" checkout --detach FETCH_HEAD
+          git init -q "$HOME/.pandoc"
+          git -C "$HOME/.pandoc" fetch --depth 1 https://github.com/dzackgarza/pandoc-config.git 4c8dcf6aee7c8692d5598b640dca8e1d2437061d
+          git -C "$HOME/.pandoc" checkout --detach FETCH_HEAD
+          git -C "$HOME/.pandoc" rev-parse HEAD
+          just -f "$HOME/ai-review-ci/ci/runner.just" setup-infra
+          just setup
+          bun node_modules/.bin/playwright install --with-deps chromium
+      - name: Check this revision
+        run: |
+          git rev-parse HEAD > content/assets/site-revision.txt
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/site-http.log" 2>&1 &
+          just test-ci
+          test "$(cat dist/assets/site-revision.txt)" = "$GITHUB_SHA"
+          tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+      - name: Keep failed check diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: diagnostics-${{ github.sha }}
+          path: .qc-triage/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: site-${{ github.sha }}
+          path: ${{ runner.temp }}/site.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: site-${{ github.sha }}
+      - name: Publish the checked site
+        env:
+          SITE_KEY: ${{ secrets.SITE_PUBLISH_KEY }}
+          SITE_HOST_KEY: ${{ vars.SITE_HOST_KEY }}
+          SITE_DESTINATION: ${{ vars.SITE_DESTINATION }}
+        run: |
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/site-key
+          printf '%s\n' "$SITE_KEY" > ~/.ssh/site-key
+          printf '%s\n' "$SITE_HOST_KEY" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/site-key -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$SITE_DESTINATION" "$GITHUB_SHA" < site.tar.gz

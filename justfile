@@ -164,11 +164,11 @@ check: _check-build _check-orphans _check-homology-fixtures _check-links
 
 [doc("Run browser verification over the built site")]
 [private]
-verify: _verify
+verify: _build _verify
 
 [doc("Rebuild and validate dist/ for static hosting")]
 [private]
-deploy: check verify
+deploy: check _verify
 
 [doc("Run commit-tier QC through the central implementation")]
 [private]
@@ -231,11 +231,11 @@ _install-generator-config:
 [private]
 _project-items:
     python3 scripts/generate-project-items.py
+    python3 -c "from zipfile import ZipFile; ZipFile('content/assets/tex/HartshorneMegadoc-source.zip').extract('HartshorneMegadoc.tex', 'content/assets/tex')"
 
 [private]
 _build: _check-local-generator _project-items
     {{SSG}} build --pandoc {{PANDOC}}
-    python3 -c "from zipfile import ZipFile; ZipFile('dist/assets/tex/HartshorneMegadoc-source.zip').extract('HartshorneMegadoc.tex', 'dist/assets/tex')"
 
 [private]
 _check-build: _check-local-generator _project-items
@@ -243,8 +243,8 @@ _check-build: _check-local-generator _project-items
 
 [doc("pandoc-ssg's `check` only validates internal links in static HTML; the collection data is rendered from content/_data/ sources such as content/_data/items/*.yaml, so external + asset links slip past it.")]
 [private]
-_check-links: _check-lychee _build
-    lychee --no-progress --base-url http://website.localhost/ \
+_check-links: _check-lychee
+    lychee --no-progress --base-url "${SITE_CHECK_URL:-http://website.localhost/}" \
         --max-concurrency 2 --timeout 20 \
         --accept '200,206,301,302,307,308,403' \
         --exclude-path content/assets/examples \
@@ -261,7 +261,7 @@ _check-lychee:
 
 [doc("pandoc-ssg's `check` validates that internal links *resolve*, but not that a page is linked *to* by anything — a page can build, sit in the sitemap, and still be reachable only by typing its URL.")]
 [private]
-_check-orphans: _build
+_check-orphans:
     python3 scripts/check-orphans.py
 
 [private]
@@ -271,7 +271,7 @@ _check-homology-fixtures:
 [doc("Build, then drive a headless browser over every page: fail on JS/console errors, missing landmarks, or MathJax errors (needs the playwright dep + a browser: `just setup-browser`)")]
 [private]
 _verify: _check-local-generator
-    {{SSG}} verify --pandoc {{PANDOC}}
+    bun scripts/verify-built.ts
 
 [doc("Move pandoc-ssg to the head of its main branch (updates bun.lock)")]
 [private]

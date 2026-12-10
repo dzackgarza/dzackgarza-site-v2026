@@ -6,7 +6,7 @@
   "scripts": {
     "test": "bun test && just check",
     "test:push": "bun test && just check",
-    "test:ci": "bun test && just check && just verify",
+    "test:ci": "bun test --coverage --coverage-reporter=lcov --coverage-dir=. && just deploy",
     "site": "pandoc-ssg",
     "setup:browser": "playwright install chromium"
   },

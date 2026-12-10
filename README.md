@@ -95,3 +95,11 @@ pandoc/
 Binary assets (PDF, PNG, JPG, fonts, wasm, …) are stored via Git LFS; see `.gitattributes`.
 
 Project landing-page data is generated from `content/projects/*/project.toml` by `just build`; do not edit `content/_data/items/projects.yaml` by hand.
+
+## Production
+
+A push to `main` runs the shared Bun CI profile with all checks enforced. The site check builds once. The orphan, link and browser checks read that build, and the production job sends the resulting archive to the existing nginx origin. The running revision is available at [assets/site-revision.txt](https://dzackgarza.com/assets/site-revision.txt).
+
+The GitHub `production` environment supplies `SITE_DESTINATION`, the pinned SSH `SITE_HOST_KEY`, and the restricted `SITE_PUBLISH_KEY`. The corresponding host key entry in the publisher's `authorized_keys` forces `python3 ~/.local/lib/site-publish.py` and disables forwarding. Install the repository's `scripts/publish-site.py` there when updating the receiver.
+
+On the origin, nginx serves the checked build from `/var/www/html`. For `/rawnotes/` it first tries a built file or directory index and otherwise uses the existing `/var/www/Notes` archive. The publisher never writes into that archive. The receiver keeps the previous release active during upload, rejects commits superseded on main, then atomically switches the document-root symlink. It compares the public revision, downloads and pages with the checked bytes. A failed public check restores the preceding release.
