@@ -50,9 +50,9 @@ A **functor** between two $\infty\dash$categories is a map between simplicial se
 ::: {.definition title="Nerve of a category"}
 Given an ordinary category $\mathcal{C}$, define the **nerve** of $\mathcal{C}$ to be the simplicial set given by
 \[  
-N(\mathcal{C})_n \da \ts{\text{Functors } F: [n] \to \mathcal{C}}
+N(\mathcal{C})_n \definedas \theset{\text{Functors } F: [n] \to \mathcal{C}}
 \]
-where $[n]$ is the poset category on $\ts{1, 2, \cdots, n}$.
+where $[n]$ is the poset category on $\theset{1, 2, \cdots, n}$.
 So an $n\dash$simplex is a diagram of objects $X_0, \cdots, X_n \in \Ob(\mathcal{C})$ and a sequence of maps.
 This defines an $\infty\dash$category, and there is a correspondence
 \[  
@@ -108,7 +108,7 @@ For 1-simplices $f: a\to b, g:b\to c$, a **composition** of $f$ and $g$ is a 2-s
 \end{tikzcd}
 [Link to diagram](https://q.uiver.app/?q=WzAsMyxbMCwyLCJhIl0sWzQsMiwiYyJdLFsyLDAsImIiXSxbMCwyLCJmIl0sWzIsMSwiZyJdLFswLDFdLFs1LDIsIiIsMCx7Imxlbmd0aCI6NzB9XV0=)
 
-In this case, $h \da \bd_1 \sigma$ and we write $h \homotopic g\circ f$.
+In this case, $h \definedas \bd_1 \sigma$ and we write $h \homotopic g\circ f$.
 :::
 
 ::: {.remark}
@@ -143,7 +143,7 @@ This is close to what we'd require for an isomorphism in an ordinary category, b
 ::: {.definition title="Functor Categories"}
 For $\mathcal{C}, \mathcal{D}$ simplicial sets, we can define a simplicial set $\Fun(\mathcal{C}, \mathcal{D})$ whose $n\dash$simplices are given by
 \[  
-\Fun(\mathcal{C}, \mathcal{D})_n \da \ts{ \text{Simplicial maps } F: \mathcal{C} \cross \Delta^n \to \mathcal{D}}
+\Fun(\mathcal{C}, \mathcal{D})_n \definedas \theset{ \text{Simplicial maps } F: \mathcal{C} \cross \Delta^n \to \mathcal{D}}
 .\]
 :::
 
@@ -155,8 +155,8 @@ If $\mathcal{D}$ is an $\infty\dash$category, then this functor category is agai
 ::: {.definition title="Morphisms of functors / natural transformations"}
 A **morphism** in $\Fun(\mathcal{C}, \mathcal{D})$, say $\eta: F\to G$, is a functor $\eta: C\cross \Delta^n \to \mathcal{D}$ such that
 \[  
-\ro{\eta}{\mathcal{C} \cross \ts{0}} &= F \\
-\ro{\eta}{\mathcal{C} \cross \ts{1}} &= G
+\restrictionof{\eta}{\mathcal{C} \cross \theset{0}} &= F \\
+\restrictionof{\eta}{\mathcal{C} \cross \theset{1}} &= G
 .\]
 We call such an $\eta$ a **natural transformation** from $F$ to $G$.
 :::
@@ -183,10 +183,10 @@ We need the notion of mapping spaces to make that precise here.
 ## Composition
 
 ::: {.definition title="Mapping Spaces"}
-For $a, b\in \Ob(\mathcal{C})$, we define a simplicial set $\Map_{\mathcal{C}}(a, b)$ as the following pullback:
+For $a, b\in \Ob(\mathcal{C})$, we define a simplicial set $\operatorname*{Maps}_{\mathcal{C}}(a, b)$ as the following pullback:
 
 \begin{tikzcd}
-	{\Map_{\mathcal{C}}(a, b)} && {\Fun(\Delta^1, \mathcal{C})} \\
+	{\operatorname*{Maps}_{\mathcal{C}}(a, b)} && {\Fun(\Delta^1, \mathcal{C})} \\
 	& {} \\
 	{\Delta^0} && {\mathcal{C} \cross \mathcal{C}}
 	\arrow["{(f, g)}", from=1-3, to=3-3]
@@ -203,18 +203,18 @@ Here we use the fact if $F\in \Fun(\Delta^1, \mathcal{C})$, this data includes t
 This allows us to define a map $(f, g)$ into $\mathcal{C}^2$.
 In that product, we also have the point $a, b$, which allows defining the bottom map $(a, b)$.
 
-Also note that if $\mathcal{C}$ is in fact an $\infty\dash$category, then $\Map_{\mathcal{C}}(a, b)$ is a Kan complex.
+Also note that if $\mathcal{C}$ is in fact an $\infty\dash$category, then $\operatorname*{Maps}_{\mathcal{C}}(a, b)$ is a Kan complex.
 The 0-simplices in it are precisely the morphisms in $\Fun(\Delta^n, \mathcal{C})$ with endpoints $a, b$, and there is a filling 1-simplex between any two such morphisms iff they are equivalent.
 We can thus conclude that
 \[  
-\pi_0 \Map_{\mathcal{C}}(a, b) = \ts{\text{Equivalence classes of morphism } f:a\to b}
+\pi_0 \operatorname*{Maps}_{\mathcal{C}}(a, b) = \theset{\text{Equivalence classes of morphism } f:a\to b}
 .\]
 :::
 
 ::: {.definition title="Fully Faithful"}
 A functor $f: \mathcal{C} \to \mathcal{D}$ is **fully faithful** the induced maps
 \[  
-f_*: \Map_{\mathcal{C}}(a, b) \to \Map_{\mathcal{D}}(f(a), f(b))
+f_*: \operatorname*{Maps}_{\mathcal{C}}(a, b) \to \operatorname*{Maps}_{\mathcal{D}}(f(a), f(b))
 \]
 is a homotopy equivalence of Kan complexes for all pairs of objects $a, b\in \Ob(\mathcal{C})$.
 :::
@@ -238,7 +238,7 @@ A functor $f: \mathcal{C}\to \mathcal{D}$ is an equivalence iff $f$ is fully fai
 ::: {.definition title="Full Subcategories"}
 Let $S \subset \mathcal{C}_0$ be some subset of objects, and define $\mathcal{C}_S \subset \mathcal{C}$ as a simplicial subset given by 
 \[  
-\mathcal{C}_S \da \ts{\text{All simplices with vertices in } S}
+\mathcal{C}_S \definedas \theset{\text{All simplices with vertices in } S}
 .\]
 :::
 
@@ -261,7 +261,7 @@ So if you're interested in categories up to equivalence, this replacement is alw
 Note that the pullback construction from before seems to generalize:
 
 \begin{tikzcd}
-	{\Map_{\mathcal{C}}\qty{\ts{a_1, \cdots, a_n}} } && {\Fun(\Delta^{n-1}, \mathcal{C})} \\
+	{\operatorname*{Maps}_{\mathcal{C}}\qty{\theset{a_1, \cdots, a_n}} } && {\Fun(\Delta^{n-1}, \mathcal{C})} \\
 	& {} \\
 	{\Delta^0} && {\mathcal{C}^n}
 	\arrow[from=1-3, to=3-3]
@@ -277,9 +277,9 @@ We can define compositions of morphisms by taking $n=3$, and applying boundary o
 
 
 \begin{tikzcd}
-	&& {\Map_{\mathcal C}(a,b,c)} \\
+	&& {\operatorname*{Maps}_{\mathcal C}(a,b,c)} \\
 	\\
-	{\Map_{\mathcal C}(b,c) \cross \Map_{\mathcal C}(a, b)} &&&& {\Map_{\mathcal C}(a, c)}
+	{\operatorname*{Maps}_{\mathcal C}(b,c) \cross \operatorname*{Maps}_{\mathcal C}(a, b)} &&&& {\operatorname*{Maps}_{\mathcal C}(a, c)}
 	\arrow["{\bd_1}", from=1-3, to=3-5]
 	\arrow["{f = (\bd_0, \bd_2)}"', from=1-3, to=3-1]
 	\arrow["{\exists h}"', from=3-1, to=3-5, dashed]
@@ -314,7 +314,7 @@ So composition is "unique", it's just that there's not one preferred choice.
 :::
 
 ::: {.remark}
-Associativity follows from a similar line of reasoning applied to $\Map_{\mathcal{C}}(a,b,c,d)$ on four objects.
+Associativity follows from a similar line of reasoning applied to $\operatorname*{Maps}_{\mathcal{C}}(a,b,c,d)$ on four objects.
 Compare this to Segal categories, where such spaces are part of the data: categories weakly enriched in spaces, and $\infty\dash$categories recover this for free.
 There is a way to think of $\infty\dash$categories as "categories enriched in Kan complexes" with a more strict condition of associativity.
 :::
