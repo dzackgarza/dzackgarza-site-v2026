@@ -15,3 +15,7 @@ site:
 
 ::: {.component type="timeline" items="activities_service"}
 :::
+
+# Reading Courses
+
+[Notes on John M. Lee’s *Introduction to Smooth Manifolds*](/rawnotes/Class_Notes/Independent/LeeManifolds/Manifolds.html), a reading course with Mike Usher.
