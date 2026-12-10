@@ -29,3 +29,20 @@ The current defaults also use the author's canonical Pandoc filter toolchain via
 - `tikzcd.lua` compiles figures to inline SVG through the shared LaTeX and pdf2svg pipeline. The build sets `PANDOC_DIR` so the filter can find the shared template and styles.
 
 Those filters are not part of `pandoc-ssg`; they are author-level Pandoc tooling.
+
+## Sidenote illustrations
+
+Add `.margin-image` to an image inside an inline note. Give it a
+`fig:` identifier for a numbered figure, and refer to it from ordinary
+prose with `\cref{fig:construction}` before or after the note.
+
+```markdown
+See \cref{fig:construction} for the diagram.
+
+The two charts overlap here.^[![The charts and their overlap](/assets/charts.png){#fig:construction .margin-image}]
+```
+
+The caption uses the image description. Figure numbers follow the numbered
+illustrations in reading order on each page. Omit the identifier for an
+unnumbered illustration. An unmarked image inside a note stops the build
+with its source path and the required class.
