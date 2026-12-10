@@ -1,0 +1,6 @@
+### Unit 1: T001, T002
+
+Paths: .github/workflows/site.yml, justfile, package.json, .gitignore, scripts/verify-built.ts, scripts/publish-site.py, README.md
+
+- [ ] T001 Run all existing site validators against one built artifact and enforce the shared CI checks.
+- [ ] T002 Supply the main-push workflow and restricted host receiver, guard against obsolete commits, and compare the live revision and corrected resources with the tested artifact. Exercise staging, rejection and origin verification; run the production workflow at delivery.

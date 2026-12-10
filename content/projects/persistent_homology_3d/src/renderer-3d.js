@@ -1,5 +1,5 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/+esm";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/controls/OrbitControls.js/+esm";
 
 const CUBE_SIZE = 6;
 const HALF = CUBE_SIZE / 2;
@@ -223,8 +223,7 @@ export function createRenderer3D(container) {
     setIndex(tetraGeometry, tetrahedronBoundaryIndices(complex.simplices[3], tetrahedronLimit));
   }
 
-  function draw(complex, options = {}) {
-    const topologyChanged = options.topologyChanged ?? true;
+  function draw(complex, { topologyChanged = true } = {}) {
     const vectors = complex.points.map(pointToVector);
     const thresholdRadius = complex.threshold * CUBE_SIZE;
     updateInstances(thresholdMesh, vectors, thresholdRadius);

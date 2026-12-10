@@ -40,6 +40,7 @@ export function complexFromFixture(fixture) {
     points: structuredClone(fixture.points),
     threshold: fixture.threshold,
     adjacency: [],
+    manualFaces: [],
     limited: false,
     limitedAt: "",
     simplices,

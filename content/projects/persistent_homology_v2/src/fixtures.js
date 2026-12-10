@@ -1,8 +1,10 @@
 import { completeBipartiteEdges, completeGraphEdges, cycleEdges, graphSimplices } from "./fixture-complex.js";
 
-const HATCHER_AT = "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf";
-const CLIQUE_COMPLEX = "https://en.wikipedia.org/wiki/Clique_complex";
-const CYCLOMATIC_NUMBER = "https://en.wikipedia.org/wiki/Cyclomatic_number";
+const references = {
+  hatcher: "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+  cliqueComplex: "https://en.wikipedia.org/wiki/Clique_complex",
+  cyclomaticNumber: "https://en.wikipedia.org/wiki/Cyclomatic_number",
+};
 
 function pointsFromCoordinates(coordinates) {
   return coordinates.map(([x, y], id) => ({ id, x, y, vx: 0, vy: 0 }));
@@ -108,7 +110,7 @@ export const HOMOLOGY_FIXTURES = [
     simplices: graphSimplices(4, cycleEdges(4)),
     source: {
       label: "Clique complex plus cyclomatic number",
-      url: CYCLOMATIC_NUMBER,
+      url: references.cyclomaticNumber,
     },
   },
   {
@@ -125,7 +127,7 @@ export const HOMOLOGY_FIXTURES = [
     simplices: graphSimplices(3, completeGraphEdges(3)),
     source: {
       label: "Clique complex of a complete graph",
-      url: CLIQUE_COMPLEX,
+      url: references.cliqueComplex,
     },
   },
   {
@@ -142,7 +144,7 @@ export const HOMOLOGY_FIXTURES = [
     simplices: tetrahedronBoundarySimplices,
     source: {
       label: "Hatcher, Algebraic Topology, homology of spheres",
-      url: HATCHER_AT,
+      url: references.hatcher,
     },
   },
   {
@@ -159,7 +161,7 @@ export const HOMOLOGY_FIXTURES = [
     simplices: graphSimplices(4, completeGraphEdges(4)),
     source: {
       label: "Clique complex of a complete graph",
-      url: CLIQUE_COMPLEX,
+      url: references.cliqueComplex,
     },
   },
   {
@@ -183,7 +185,7 @@ export const HOMOLOGY_FIXTURES = [
     ],
     source: {
       label: "Hatcher, Algebraic Topology, cellular homology of RPn",
-      url: HATCHER_AT,
+      url: references.hatcher,
     },
   },
   {
@@ -200,7 +202,7 @@ export const HOMOLOGY_FIXTURES = [
     simplices: k23Simplices,
     source: {
       label: "Cyclomatic number for a connected triangle-free graph",
-      url: CYCLOMATIC_NUMBER,
+      url: references.cyclomaticNumber,
     },
   },
   {
@@ -217,7 +219,7 @@ export const HOMOLOGY_FIXTURES = [
     simplices: disjointCycleSimplices,
     source: {
       label: "Components and cyclomatic number of a graph",
-      url: CYCLOMATIC_NUMBER,
+      url: references.cyclomaticNumber,
     },
   },
 ];

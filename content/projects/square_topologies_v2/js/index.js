@@ -1,5 +1,5 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.163.0/+esm";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/controls/OrbitControls.js/+esm";
 
 (function () {
   const worldCanvas = requireElement("world", HTMLCanvasElement);
@@ -44,7 +44,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x020309);
@@ -439,7 +439,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   }
 
   function drawSquare() {
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const dpr = Math.max(1, window.devicePixelRatio);
     const cssSize = Math.floor(squareCanvas.clientWidth);
     assert(cssSize > 0, "Square overlay has zero rendered width.");
     squareCanvas.width = Math.floor(cssSize * dpr);

@@ -15,7 +15,7 @@ site:
 
 # What To Do as an Undergraduate
 
-I defer to this excellent page from the math department at UC Irvine: <https://www.math.uci.edu/math-majors/math-grad-school-resources/>
+I defer to this excellent page from the math department at UC Irvine: [Preparation and Resources for Graduate School](https://web.archive.org/web/20250924235432/https://www.math.uci.edu/math-majors/math-grad-school-resources)
 
 # General Notes/Remarks
 

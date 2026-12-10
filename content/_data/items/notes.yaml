@@ -314,7 +314,7 @@ notes:
       - src: '/assets/images/notes/20-algebraic-curves/1.png'
       - src: '/assets/images/notes/20-algebraic-curves/2.png'
       - src: '/assets/images/notes/20-algebraic-curves/3.png'
-  - title: Étale Cohomology
+  - title: "Étale Cohomology"
     category: Notes
     tags:
       - Number Theory

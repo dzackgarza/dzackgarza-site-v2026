@@ -20,7 +20,7 @@ export function createGpuAdjacencyBackend(maxPoints, dimension = 2) {
     .setOutput([maxPoints, maxPoints]);
 
   return {
-    mode: gpu.mode ?? "gpu",
+    mode: gpu.mode,
     compute(points, threshold) {
       if (points.length > maxPoints) {
         throw new Error(`GPU adjacency backend supports at most ${maxPoints} points`);

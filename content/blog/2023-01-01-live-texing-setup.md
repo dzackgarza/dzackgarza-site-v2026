@@ -17,7 +17,7 @@ Some tools I use:
 
 - I take notes using the [neovim editor](https://neovim.io/), manage them with the [ranger file manager](https://github.com/ranger/ranger), and convert them to PDF/HTML with [pandoc](https://pandoc.org/).
 
-  - My [vim configuration is here](https://github.com/dzackgarza/dotfiles/blob/master/.config-sync/nvim/init.vim).
+  - My [vim configuration is here](https://github.com/dzackgarza/dotfiles/blob/e10231ac1a6e89707a26bb4e4c15adcd70754533/.config-sync/nvim/init.vim).
 
   - My informal notes are published at [notes.dzackgarza.com](https://notes.dzackgarza.com/).
 
@@ -38,11 +38,11 @@ Some tools I use:
   - I have several (very unorganized) files for Latex macros: [a](https://github.com/dzackgarza/dotfiles/blob/master/.pandoc/custom/latexmacs.tex), [b](https://github.com/dzackgarza/dotfiles/blob/master/.pandoc/custom/latexmacs_categories.tex), [c](https://github.com/dzackgarza/dotfiles/blob/master/.pandoc/custom/latexmacs_commands.tex), [d](https://github.com/dzackgarza/dotfiles/blob/master/.pandoc/custom/latexmacs_spectra.tex).
 
   - I use a [forked version of quicktex](https://github.com/dzackgarza/quicktex) to automatically expand 2-3 letter shortcuts into full commands.
-    My [library of shortcuts is here](https://github.com/dzackgarza/dotfiles/blob/master/.config-sync/nvim/after/ftplugin/pandoc/quicktex_dict.vim).
+    My [library of shortcuts is here](https://github.com/dzackgarza/dotfiles/blob/e10231ac1a6e89707a26bb4e4c15adcd70754533/.config-sync/nvim/after/ftplugin/pandoc/quicktex_dict.vim).
 
   - I use [coc.nvim](https://github.com/neoclide/coc.nvim) and [coc-snippets](https://github.com/neoclide/coc-snippets) to inline more complicated commands.
 
-  - I use the *iabbrev* feature in neovim to [automatically correct typos](https://github.com/dzackgarza/dotfiles/blob/master/.config-sync/nvim/init.vim#L459).
+  - I use the *iabbrev* feature in neovim to [automatically correct typos](https://github.com/dzackgarza/dotfiles/blob/e10231ac1a6e89707a26bb4e4c15adcd70754533/.config-sync/nvim/init.vim#L490).
 
 Some useful resources:
 

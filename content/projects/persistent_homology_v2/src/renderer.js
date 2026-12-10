@@ -70,7 +70,7 @@ export async function createRenderer(container) {
       faceLayer.fill(COLORS.face, 0.082);
     }
 
-    for (const [a, b, c] of complex.manualFaces ?? []) {
+    for (const [a, b, c] of complex.manualFaces) {
       faceLayer.poly([
         mapped[a].x,
         mapped[a].y,
