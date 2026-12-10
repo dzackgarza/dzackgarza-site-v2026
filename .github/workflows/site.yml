@@ -10,7 +10,6 @@ jobs:
     env:
       QC_ENFORCEMENT: all
       DIFF_COVER_BASE: ${{ github.event.before }}
-      SITE_CHECK_URL: http://127.0.0.1:8765/
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -36,7 +35,7 @@ jobs:
       - name: Install site and shared checks
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
+          sudo apt-get install -y --no-install-recommends ripgrep texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
           mkdir -p "$HOME/texmf/tex/lualatex/luahyperbolic"
           curl -fsSL https://github.com/dmegy/luahyperbolic/archive/1c6e625089ca4847e75ebc7e514679cfc30c9b1d.tar.gz |
             tar -xz --strip-components=1 -C "$HOME/texmf/tex/lualatex/luahyperbolic" --wildcards '*/luahyperbolic.sty' '*/lua'
@@ -54,7 +53,6 @@ jobs:
       - name: Check this revision
         run: |
           git rev-parse HEAD > content/assets/site-revision.txt
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/site-http.log" 2>&1 &
           just test-ci
           test "$(cat dist/assets/site-revision.txt)" = "$GITHUB_SHA"
           tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .

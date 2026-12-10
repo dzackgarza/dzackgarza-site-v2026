@@ -244,7 +244,7 @@ _check-build: _check-local-generator _project-items
 [doc("pandoc-ssg's `check` only validates internal links in static HTML; the collection data is rendered from content/_data/ sources such as content/_data/items/*.yaml, so external + asset links slip past it.")]
 [private]
 _check-links: _check-lychee
-    lychee --no-progress --base-url "${SITE_CHECK_URL:-http://website.localhost/}" \
+    lychee --no-progress --root-dir "$PWD/dist" \
         --max-concurrency 2 --timeout 20 \
         --accept '200,206,301,302,307,308,403' \
         --exclude-path content/assets/examples \
