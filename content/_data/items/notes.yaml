@@ -480,6 +480,15 @@ notes:
       - src: '/assets/images/notes/30-undergraduate-compendium/1.png'
       - src: '/assets/images/notes/30-undergraduate-compendium/2.png'
       - src: '/assets/images/notes/30-undergraduate-compendium/3.png'
+  - title: Smooth Manifolds
+    category: Notes
+    tags:
+      - Differential Geometry
+      - Manifolds
+    description: Reading course with Mike Usher on John M. Lee’s Introduction to Smooth Manifolds.
+    links:
+      - label: Reading notes (HTML)
+        href: '/rawnotes/Class_Notes/Independent/LeeManifolds/Manifolds.html'
   - title: Combinatorics
     category: Notes
     tags:
