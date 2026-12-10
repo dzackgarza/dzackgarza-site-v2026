@@ -10,11 +10,14 @@ function render(markdown: string) {
   );
 }
 
+const secondNote =
+  "Second anchor^[![Second *diagram*](/wide.svg){#fig:second .margin-image}] in context.";
+
 test("a reference resolves to the numbered figure inside its local sidenote", () => {
   const { stdout, stderr, status } =
     render(String.raw`See \cref{fig:second}.^[See ![First](/one.png){#fig:first .margin-image}.]
 
-Here^[See ![Second *diagram*](/two.png){#fig:second .margin-image}.] ends here.`);
+${secondNote}`);
   expect(stderr).toBe("");
   expect(status).toBe(0);
   const doc = parse(stdout);
@@ -25,11 +28,12 @@ Here^[See ![Second *diagram*](/two.png){#fig:second .margin-image}.] ends here.`
   expect(figure?.querySelector("img")?.getAttribute("alt")).toBe("Second diagram");
   expect(figure?.querySelector("em")?.textContent).toBe("diagram");
   expect(paragraphs[0]?.querySelector('a[href="#fig:second"]')?.textContent).toBe("Figure 2");
-  expect(paragraphs[1]?.textContent.endsWith("ends here.")).toBe(true);
+  expect(paragraphs[1]?.textContent.endsWith("in context.")).toBe(true);
 });
 
 test("unmarked images cannot enter the sidenote margin", () => {
-  const { status, stderr } = render("Here^[See ![Same](/two.png).]");
+  const { status, stderr } = render(secondNote.replace(" .margin-image", ""));
   expect(status).not.toBe(0);
+  expect(stderr).toContain("/wide.svg");
   expect(stderr).toContain(".margin-image");
 });
