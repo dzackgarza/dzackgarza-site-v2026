@@ -4,3 +4,9 @@ Paths: .github/workflows/site.yml, justfile, package.json, .gitignore, scripts/v
 
 - [x] T001 Run all existing site validators against one built artifact and enforce the shared CI checks.
 - [x] T002 Supply the main-push workflow and restricted host receiver, guard against obsolete commits, and compare the live revision and corrected resources with the tested artifact. Exercise staging, rejection and origin verification; run the production workflow at delivery.
+
+### Unit 2: T003
+
+Paths: scripts/publish-site.py, README.md
+
+- [x] T003 Verify exact origin bytes and handle Cloudflare's email encoding in the public About and syllabus pages without ignoring changes to their content.

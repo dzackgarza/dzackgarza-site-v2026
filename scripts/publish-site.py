@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import fcntl
-import hashlib
 import os
 import re
 import shutil
@@ -37,13 +36,28 @@ def activate(current, target):
     link.replace(current)
 
 
+def cloudflare_email_html(data):
+    def mailbox(match):
+        encoded = bytes.fromhex(match[1].decode("ascii"))
+        return bytes(value ^ encoded[0] for value in encoded[1:])
+
+    data = re.sub(rb'/cdn-cgi/l/email-protection#([0-9a-fA-F]+)', lambda m: b'mailto:' + mailbox(m), data)
+    data = re.sub(rb'<span class="__cf_email__" data-cfemail="([0-9a-fA-F]+)">\[email&#160;protected\]</span>', mailbox, data)
+    return re.sub(rb'<script data-cfasync="false" src="/cdn-cgi/scripts/[0-9a-f]+/cloudflare-static/email-decode\.min\.js"></script>', b'', data)
+
+
 def verify_public(site, revision):
+    curl = ["curl", "--fail", "--silent", "--show-error", "--location"]
     for name in PROBES:
         route = quote(name.removesuffix("index.html") if name.endswith("/index.html") else name)
         url = f"https://dzackgarza.com/{route}?revision={revision}"
-        data = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location", url])
-        if hashlib.sha256(data).digest() != hashlib.sha256((site / name).read_bytes()).digest():
-            raise ValueError(f"Production differs from the checked artifact at {route}")
+        expected = (site / name).read_bytes()
+        origin = subprocess.check_output([*curl, "--resolve", "dzackgarza.com:443:127.0.0.1", url])
+        if origin != expected:
+            raise ValueError(f"Origin differs from the checked artifact at {route}")
+        public = subprocess.check_output([*curl, url])
+        if public != expected and not (name.endswith(".html") and cloudflare_email_html(public) == expected):
+            raise ValueError(f"Public page differs from the checked artifact at {route}")
 
 
 def receive(revision):
