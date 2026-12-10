@@ -72,7 +72,7 @@ function groupsEqual(left, right) {
   return (
     left.freeRank === right.freeRank &&
     left.torsion.length === right.torsion.length &&
-    left.torsion.every((factor, index) => factor.toString() === right.torsion[index].toString())
+    left.torsion.every((factor, index) => factor === right.torsion[index])
   );
 }
 

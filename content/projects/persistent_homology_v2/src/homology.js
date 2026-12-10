@@ -594,7 +594,7 @@ function homologyAt(boundaryDown, boundaryUp) {
   );
   const imageInKernel = transformedUp.slice(down.rank);
   const image = smithNormalForm(imageInKernel, kernelRank, boundaryUp.cols, false);
-  const torsion = image.diagonal.filter((entry) => entry > ONE);
+  const torsion = image.diagonal.filter((entry) => entry > ONE).map(BigInt);
   return {
     freeRank: kernelRank - image.rank,
     torsion,
