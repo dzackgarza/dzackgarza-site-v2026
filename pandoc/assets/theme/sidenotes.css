@@ -1,0 +1,23 @@
+.sidenote .margin-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.margin-caption {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 761px) {
+  .page > p:has(.sidenote .margin-image) {
+    width: 64%;
+  }
+}
+@media (max-width: 760px) {
+  .sidenote:has(.margin-figure:target) {
+    display: block;
+    float: left;
+    clear: both;
+    width: 95%;
+    margin: 1rem 2.5%;
+  }
+}
