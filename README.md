@@ -1,5 +1,7 @@
 # dzackgarza-site-v2026
 
+[Architecture map](ARCHITECTURE.md) — implemented subsystems, source references, diagrams and machine-readable model.
+
 The content surface for [dzackgarza.com](https://dzackgarza.com/) — pages, data, assets, standalone apps, and the Pandoc template bundle that defines the site's HTML structure and visual language.
 The static-site generator is a dependency ([dzackgarza/pandoc-ssg](https://github.com/dzackgarza/pandoc-ssg)), invoked through `just`; it is glue for compiling this repo's content and templates, not the owner of this site's theme.
 

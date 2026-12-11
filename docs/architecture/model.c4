@@ -1,0 +1,681 @@
+// Canonical semantic model; native exports are generated with LikeC4 1.61.1.
+specification {
+  element repository
+  element application
+  element library
+  element subsystem
+  element datastore { style { shape cylinder } }
+  element externalProcess
+  element externalService
+  element actor
+  tag owned
+  tag upstream
+  tag external
+  tag generated
+  tag build
+  tag test
+  tag legacy
+}
+
+model {
+  project = repository "Personal site, embedded mathematical applications, and release publication" {
+    #owned
+    description "Builds a personal research/teaching site through the external pandoc-ssg generator, supplies local page transformations and collection UI, ships five independent browser projects, and receives/verifies production releases."
+    technology "Python; Lua/Pandoc AST; Bun/TypeScript/Svelte; JavaScript/WebGL"
+    metadata {
+      sourcePaths ["package.json", "justfile", "content/_site.toml", "pandoc/registry.toml", "scripts/publish-site.py"]
+      ownership "Repository-owned site implementation and mathematical demos; named rendering, generation, browser and hosting dependencies remain external. Retained document exports and older browser implementations are explicitly distinguished."
+      sourceRevision "b09734d787b3a874e04ad121460d23beb5d246f5"
+    }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/package.json "package.json"
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/justfile "justfile"
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_site.toml "content/_site.toml"
+    build = subsystem "Site build orchestration" {
+      #owned
+      description "Just runs dependency/tool preflight, installs the XDG generator config from a tracked template, loads LFS assets, generates project metadata and extracts the source TeX archive, then invokes the installed pandoc-ssg CLI. Package scripts delegate tests and CI acceptance to shared QC. The generator owns general compilation, route manifests, serving, incremental build machinery and its blog island."
+      technology "Bun; Just; Python; direnv"
+      metadata {
+        sourcePaths ["justfile", "package.json", "config/pandoc-ssg/config.toml"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/justfile "justfile"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/package.json "package.json"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/config/pandoc-ssg/config.toml "config/pandoc-ssg/config.toml"
+    }
+    records = datastore "Authored navigation, collections and page registry" {
+      #owned
+      description "TOML declares page types, schemas, component handlers, island entrypoints and passthrough projects. YAML collection records and navigation are inputs to generator sidecars; project.toml records describe embedded applications. Browser filtering does not write these records."
+      technology "TOML; YAML; JSON"
+      metadata {
+        sourcePaths ["pandoc/registry.toml", "content/_site.toml", "content/_data/navigation.toml"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/registry.toml "pandoc/registry.toml"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_site.toml "content/_site.toml"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_data/navigation.toml "content/_data/navigation.toml"
+    }
+    project_catalogue = subsystem "Project metadata generation" {
+      #owned
+      description "Validates each direct project directory has index.html and typed project.toml fields, orders records, and writes content/_data/items/projects.yaml with links. It does not compile the embedded application source."
+      technology "Python/tomllib"
+      metadata {
+        sourcePaths ["scripts/generate-project-items.py"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/generate-project-items.py "scripts/generate-project-items.py"
+    }
+    pages = subsystem "Page rendering extensions" {
+      #owned
+      description "Local Pandoc defaults compose ordered filters, templates and styles around the generator. Several separate responsibilities coexist in these filters."
+      technology "Pandoc"
+      metadata {
+        sourcePaths ["pandoc/defaults/page.yaml", "pandoc/defaults/blog.yaml"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/defaults/page.yaml "pandoc/defaults/page.yaml"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/defaults/blog.yaml "pandoc/defaults/blog.yaml"
+      templates = subsystem "Page and blog layouts" {
+        #owned
+        description "Templates render navigation, page/article landmarks, blog taxonomy, previous/next links and TOC; the blog includes the comments partial. Theme CSS supplies typography, responsive layout and margin-note presentation."
+        technology "Pandoc templates; CSS"
+        metadata {
+          sourcePaths ["pandoc/templates/page.html", "pandoc/templates/blog.html"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/templates/page.html "pandoc/templates/page.html"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/templates/blog.html "pandoc/templates/blog.html"
+      }
+      comments = subsystem "Discussion embedding" {
+        #owned
+        description "The comments partial embeds Giscus configured for this repository, category and pathname mapping. Discussion storage and authentication are delegated to Giscus/GitHub."
+        technology "HTML; Giscus"
+        metadata {
+          sourcePaths ["pandoc/templates/comments.html"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/templates/comments.html "pandoc/templates/comments.html"
+      }
+      components = subsystem "Data-driven component rendering" {
+        #owned
+        description "components.lua loads generator JSON sidecars, resolves the registry, renders feature rows, timelines, papers, media galleries, links and video, emits collection/blog island mounts, and supports cached custom Lua modules returning HTML. Missing handlers/data abort rendering."
+        technology "Lua; Pandoc JSON/AST"
+        metadata {
+          sourcePaths ["pandoc/filters/components.lua"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/components.lua "pandoc/filters/components.lua"
+      }
+      transclusion = subsystem "Document transclusion" {
+        #owned
+        description "An include Div resolves its path against the including input, checks normalized containment against content_root, reads and parses Markdown blocks, and replaces the Div before component expansion. This is application-level path checking, not an OS sandbox."
+        technology "Lua; filesystem; Pandoc"
+        metadata {
+          sourcePaths ["pandoc/filters/transclude.lua"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/transclude.lua "pandoc/filters/transclude.lua"
+      }
+      theorems = subsystem "Theorem labels and display normalization" {
+        #owned
+        description "amsthm_label walks headings and theorem Divs to add selectable section-scoped labels; normalize_math wraps display content in align/align* and emits HTML; center_figures adds a presentation class. External shared filters perform the initial amsthm conversion and TikZCD rendering."
+        technology "Lua; Pandoc AST"
+        metadata {
+          sourcePaths ["pandoc/filters/amsthm_label.lua", "pandoc/filters/normalize_math.lua", "pandoc/filters/center_figures.lua"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/amsthm_label.lua "pandoc/filters/amsthm_label.lua"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/normalize_math.lua "pandoc/filters/normalize_math.lua"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/center_figures.lua "pandoc/filters/center_figures.lua"
+      }
+      sidenotes = subsystem "Sidenotes and margin figures" {
+        #owned
+        description "Three passes validate margin-image use and assign figure labels, resolve matching raw TeX references, and emit checkbox/label/span sidenotes with per-document counters."
+        technology "Lua; HTML"
+        metadata {
+          sourcePaths ["pandoc/filters/sidenotes.lua"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/sidenotes.lua "pandoc/filters/sidenotes.lua"
+      }
+      macros = subsystem "MathJax macro extraction" {
+        #owned
+        description "The Python CLI resolves the external macro manifest, strips boilerplate/comments, parses selected TeX declaration forms with balanced-group scanning, adds shims and emits first-definition-wins JSON macros. The site supplies this executable to the generator through its local pandoc directory."
+        technology "Python; TeX-to-JSON adapter"
+        metadata {
+          sourcePaths ["pandoc/bin/extract_mathjax_macros.py", "justfile"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/bin/extract_mathjax_macros.py "pandoc/bin/extract_mathjax_macros.py"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/justfile "justfile"
+      }
+    }
+    collection = subsystem "Collection browser island" {
+      #owned
+      description "The Svelte island fetches a generated JSON collection and holds query/category/tag state, derives filtered entries, displays links/media, and retypesets after DOM updates. The entry module requires a collection mount and data URL."
+      technology "Svelte 5; fetch"
+      metadata {
+        sourcePaths ["content/_islands/collection/Collection.svelte", "content/_islands/collection/main.ts"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_islands/collection/Collection.svelte "content/_islands/collection/Collection.svelte"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_islands/collection/main.ts "content/_islands/collection/main.ts"
+    }
+    collection_math = subsystem "Deferred browser typesetting" {
+      #owned
+      description "Waits by animation-frame polling for the page MathJax typesetPromise, rejects after the supplied timeout, clears the selected subtree if supported, then typesets that subtree."
+      technology "TypeScript; MathJax API"
+      metadata {
+        sourcePaths ["content/_islands/collection/mathjax.ts"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_islands/collection/mathjax.ts "content/_islands/collection/mathjax.ts"
+    }
+    demos = subsystem "Embedded browser applications" {
+      #owned
+      description "content/_site.toml passes projects through verbatim. Each project has its own HTML entrypoint and browser source; these applications are not generated collection islands."
+      technology "JavaScript; browser"
+      metadata {
+        sourcePaths ["content/_site.toml", "content/projects/persistent_homology_v2/index.html"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_site.toml "content/_site.toml"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/index.html "content/projects/persistent_homology_v2/index.html"
+      algebra = library "Shared finite-complex and matrix engine" {
+        #owned
+        description "The 680-line homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
+        technology "JavaScript Number arithmetic"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_v2/src/homology.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/homology.js "content/projects/persistent_homology_v2/src/homology.js"
+        complex = subsystem "Neighborhoods and bounded simplex enumeration" {
+          #owned
+          description "buildRipsComplex chooses an injected adjacency backend or its planar CPU implementation, enumerates vertices/edges/triangles/tetrahedra with separate display/computation budgets, closes and merges manual cells, and applies dominated-vertex reduction when there are no manual cells. Reports retain which enumeration limit was reached."
+          technology "Adjacency arrays; simplex lists"
+          metadata {
+            sourcePaths ["content/projects/persistent_homology_v2/src/homology.js"]
+            ownership "Repository-maintained implementation in inspected tree"
+          }
+          link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/homology.js "content/projects/persistent_homology_v2/src/homology.js"
+        }
+        chains = subsystem "Coreduction and boundary assembly" {
+          #owned
+          description "boundaryData indexes oriented faces; coreduceSimplices maintains active cells/cofaces and a free-face work queue; boundaryMatrix produces dense signed matrices. computeHomology accepts either explicit fixture boundaries or the reduced simplicial representation."
+          technology "JavaScript arrays/maps"
+          metadata {
+            sourcePaths ["content/projects/persistent_homology_v2/src/homology.js"]
+            ownership "Repository-maintained implementation in inspected tree"
+          }
+          link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/homology.js "content/projects/persistent_homology_v2/src/homology.js"
+        }
+        smith = subsystem "Integer reduction and group extraction" {
+          #owned
+          description "smithNormalForm performs pivot selection, integral row/column operations and optional inverse column-transform tracking. homologyAt transforms the next boundary into the kernel coordinates and extracts free/torsion data. Arithmetic uses Number and roundInteger; final torsion factors are converted to BigInt. This describes the implementation and does not certify its numerical or mathematical correctness."
+          technology "Repo-owned matrix algorithms"
+          metadata {
+            sourcePaths ["content/projects/persistent_homology_v2/src/homology.js"]
+            ownership "Repository-maintained implementation in inspected tree"
+          }
+          link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/homology.js "content/projects/persistent_homology_v2/src/homology.js"
+        }
+      }
+      adjacency = subsystem "GPU adjacency adapter" {
+        #owned
+        description "Builds a GPU.js distance kernel, packs fixed-capacity Float32Array coordinates, checks the point limit, and returns Uint8Array adjacency rows. Dimension selection controls whether z is supplied."
+        technology "GPU.js adapter"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_v2/src/gpu-adjacency.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/gpu-adjacency.js "content/projects/persistent_homology_v2/src/gpu-adjacency.js"
+      }
+      fixtures = subsystem "Shared fixture construction" {
+        #owned
+        description "Fixture tables provide point geometry, explicit simplices or cellular boundary matrices, expected group strings and display metadata. complexFromFixture clones the data and keeps display simplices distinct from the supplied chain complex. The 3D table reuses the same graph helpers."
+        technology "JavaScript fixture records"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_v2/src/fixture-complex.js", "content/projects/persistent_homology_v2/src/fixtures.js", "content/projects/persistent_homology_3d/src/fixtures-3d.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/fixture-complex.js "content/projects/persistent_homology_v2/src/fixture-complex.js"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/fixtures.js "content/projects/persistent_homology_v2/src/fixtures.js"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/fixtures-3d.js "content/projects/persistent_homology_3d/src/fixtures-3d.js"
+      }
+      readout = subsystem "Mathematical readout and fixture comparison" {
+        #owned
+        description "Invokes the shared computation, reports counts/timing/budget limits, constructs the displayed cohomology groups by shifting the preceding torsion field, formats KaTeX, and compares results with parsed expected fixture strings."
+        technology "JavaScript; KaTeX"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_v2/src/readout.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/readout.js "content/projects/persistent_homology_v2/src/readout.js"
+      }
+      planar = subsystem "2D visualizer interaction and scheduling" {
+        #owned
+        description "Owns point/threshold/speed/paused state, fixture selection, manual edge/face/tetrahedron sets, canvas hit testing/context-menu operations, separate redraw and topology refresh timing, and control bindings."
+        technology "DOM; JavaScript"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_v2/src/main.js", "content/projects/persistent_homology_v2/index.html"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/main.js "content/projects/persistent_homology_v2/src/main.js"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/index.html "content/projects/persistent_homology_v2/index.html"
+      }
+      planar_view = subsystem "2D scene rendering" {
+        #owned
+        description "Initializes Pixi Application and separate face/edge/halo/point Graphics layers; maps normalized coordinates, draws visible simplices, and exposes canvas mapping and ticker/FPS access to the controller."
+        technology "Pixi.js"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_v2/src/renderer.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/renderer.js "content/projects/persistent_homology_v2/src/renderer.js"
+      }
+      spatial = subsystem "3D visualizer interaction and motion" {
+        #owned
+        description "Owns 3D seeded point motion, fixture/control state, threshold changes and topology-dirty tracking. Imports the same algebra, readout and GPU adapter as the 2D application and drives a separate frame handler."
+        technology "DOM; JavaScript"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_3d/src/main.js", "content/projects/persistent_homology_3d/src/points-3d.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/main.js "content/projects/persistent_homology_3d/src/main.js"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/points-3d.js "content/projects/persistent_homology_3d/src/points-3d.js"
+      }
+      spatial_view = subsystem "3D scene rendering" {
+        #owned
+        description "Creates Three.js scene/camera/orbit controls, instanced point and threshold meshes, dynamic edge/face/tetrahedron buffers, resize handling and animation. Updates simplex indices only when topology changes."
+        technology "Three.js; WebGL"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology_3d/src/renderer-3d.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/renderer-3d.js "content/projects/persistent_homology_3d/src/renderer-3d.js"
+      }
+      legacy_cloud = subsystem "Older Canvas point-cloud animation" {
+        #legacy
+        description "The original persistent_homology project retains its own Star objects, neighbor/triangle visualization, animation loop and Stats panel. It does not import the newer shared boundary/SNF engine."
+        technology "Canvas 2D; Stats"
+        metadata {
+          sourcePaths ["content/projects/persistent_homology/js/index.js", "content/projects/persistent_homology/index.html"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology/js/index.js "content/projects/persistent_homology/js/index.js"
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology/index.html "content/projects/persistent_homology/index.html"
+      }
+      legacy_square = subsystem "Older square-identification explorer" {
+        #legacy
+        description "The Canvas implementation owns keyboard movement, torus/reflected boundary identification, roots-of-unity points, trails and color changes. It remains a separate project entry."
+        technology "Canvas 2D"
+        metadata {
+          sourcePaths ["content/projects/square_topologies/js/index.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/square_topologies/js/index.js "content/projects/square_topologies/js/index.js"
+      }
+      square = subsystem "Three.js square-identification explorer" {
+        #owned
+        description "The newer square_topologies_v2 monolith owns DOM controls, movement/trails, a 2D square overlay and a separate Three.js surface scene. Its geometry and rendering responsibilities are shown below."
+        technology "JavaScript; Three.js"
+        metadata {
+          sourcePaths ["content/projects/square_topologies_v2/js/index.js"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/square_topologies_v2/js/index.js "content/projects/square_topologies_v2/js/index.js"
+        geometry = subsystem "Quotient coordinates and surface geometry" {
+          #owned
+          description "identify wraps torus coordinates or reflects paired projective edges; squareToProjectiveLine and projectiveImmersion construct the displayed surface coordinates, while createRp2Geometry samples a mesh. assertProjectiveQuotientCompatibility checks sampled edge pairings on startup."
+          technology "Repo-owned coordinate/mesh construction"
+          metadata {
+            sourcePaths ["content/projects/square_topologies_v2/js/index.js"]
+            ownership "Repository-maintained implementation in inspected tree"
+          }
+          link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/square_topologies_v2/js/index.js "content/projects/square_topologies_v2/js/index.js"
+        }
+        scene = subsystem "Overlay, scene and interactive state" {
+          #owned
+          description "Owns torus textures, lights/stars/halo, replaceable surface geometry, root and trail meshes, color synchronization, camera/resize updates and keyboard/control listeners. Three.js performs WebGL rendering and orbit interaction."
+          technology "Canvas; Three.js; OrbitControls"
+          metadata {
+            sourcePaths ["content/projects/square_topologies_v2/js/index.js"]
+            ownership "Repository-maintained implementation in inspected tree"
+          }
+          link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/square_topologies_v2/js/index.js "content/projects/square_topologies_v2/js/index.js"
+        }
+      }
+    }
+    legacy_assets = subsystem "Retained document display code" {
+      #legacy
+      description "Older document assets retain MathJax 2 configuration, macro tables and resize reflow, a retired-CDN loader shim, legacy styles, and Reveal speaker notes/window messaging. Their exported HTML is retained content, separate from the current MathJax 3 page templates. A tracked pandoc.wasm binary has no application call site identified in the inspected source."
+      technology "JavaScript; CSS; generated document adapters"
+      metadata {
+        sourcePaths ["content/assets/dist.js", "content/assets/MathJax.js", "content/assets/talks/02-22-2019-GRE-Workshop/revealjs_deps/notes.js"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/assets/dist.js "content/assets/dist.js"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/assets/MathJax.js "content/assets/MathJax.js"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/assets/talks/02-22-2019-GRE-Workshop/revealjs_deps/notes.js "content/assets/talks/02-22-2019-GRE-Workshop/revealjs_deps/notes.js"
+    }
+    quality = subsystem "Site validation and tests" {
+      #owned
+      description "check-orphans constructs reachability from emitted routes, navigation and client-injected data links, and rejects orphan/stale-allowlist entries. verify-built starts the generator server and combines browser findings with served-link checks. Bun tests cover comments, sidenotes and mathematical fixture behavior; Just invokes Lychee and central QC."
+      technology "Python BFS; Bun; Playwright; Lychee"
+      metadata {
+        sourcePaths ["scripts/check-orphans.py", "scripts/verify-built.ts", "tests/homology-fixtures.test.js"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/check-orphans.py "scripts/check-orphans.py"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/verify-built.ts "scripts/verify-built.ts"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/tests/homology-fixtures.test.js "tests/homology-fixtures.test.js"
+    }
+    delivery = subsystem "Verified release delivery" {
+      #owned
+      description "The workflow builds/checks a pinned revision, archives dist, then transports that exact artifact by SSH. The receiving program owns serialized activation and public verification rather than rebuilding on the target."
+      technology "GitHub Actions; SSH; Python"
+      metadata {
+        sourcePaths ["scripts/publish-site.py", ".github/workflows/site.yml"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py"
+      link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/.github/workflows/site.yml ".github/workflows/site.yml"
+      pipeline = subsystem "Build artifact and SSH handoff" {
+        #owned
+        description "CI installs pinned shared QC/Pandoc config, builds and tests with browser support, writes the Git SHA into site-revision.txt, uploads a compressed artifact, and sends it to a forced-command receiver after the check job."
+        technology "GitHub Actions; tar; SSH"
+        metadata {
+          sourcePaths [".github/workflows/site.yml"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/.github/workflows/site.yml ".github/workflows/site.yml"
+      }
+      receiver = subsystem "Release extraction and activation" {
+        #owned
+        description "Under an fcntl lock, validates the SHA, streams only files/directories through tarfile data filtering, verifies required files and current remote main, renames the incoming directory, atomically replaces the live symlink, and retains the previous release until verification succeeds."
+        technology "Python; filesystem; Git"
+        metadata {
+          sourcePaths ["scripts/publish-site.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py"
+      }
+      probes = subsystem "Origin/CDN verification and rollback" {
+        #owned
+        description "verify_public compares selected routes byte-for-byte against the received artifact, separately fetching local origin and public HTTPS. It permits only the explicitly normalized Cloudflare email transformation. Any exception restores the prior symlink and removes the candidate; successful publication removes the previous managed release."
+        technology "curl; byte comparison"
+        metadata {
+          sourcePaths ["scripts/publish-site.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py"
+      }
+      releases = datastore "Release directories and active symlink" {
+        #owned
+        description "Persistent receiver state is /var/www/site-releases with publish.lock and release directories; /var/www/html is atomically redirected. The build workspace separately writes dist and generated project metadata."
+        technology "Filesystem directories; symlink; flock"
+        metadata {
+          sourcePaths ["scripts/publish-site.py"]
+          ownership "Repository-maintained implementation in inspected tree"
+        }
+        link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py"
+      }
+    }
+  }
+  ssg = externalProcess "pandoc-ssg generator" {
+    #external
+    description "Installed dependency provides site compilation, routes/manifests, JSON sidecars, blog island, preview and verification APIs."
+    technology "Bun CLI/library"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  pandoc = externalProcess "Pandoc and shared configuration" {
+    #external
+    description "Pandoc owns document parsing/writing; external pandoc-config supplies amsthm/TikZCD filters and source macro styles."
+    technology "Pandoc; Lua; TeX"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  mathjax = externalProcess "MathJax browser runtime" {
+    #external
+    description "Current pages use the MathJax 3 CDN runtime; retained exports can use MathJax 2."
+    technology "JavaScript"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  graphics = externalProcess "Browser rendering libraries" {
+    #external
+    description "Pixi.js, Three.js, OrbitControls, GPU.js, KaTeX and Shoelace are CDN dependencies of the embedded projects."
+    technology "WebGL; JavaScript"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  qc = externalProcess "Shared QC and browser/link tools" {
+    #external
+    description "ai-review-ci, Bun tests, Playwright/Chromium and Lychee execute declared validation."
+    technology "External tools"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  webhost = externalProcess "Production origin and public CDN" {
+    #external
+    description "SSH host filesystem and HTTPS origin/CDN serve the activated artifact."
+    technology "SSH; HTTPS"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  giscus = externalService "Giscus and GitHub Discussions" {
+    #external
+    description "Hosts discussion data, identity and the browser commenting widget."
+    technology "HTTPS"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  project.build -> ssg "Invokes installed CLI for build/check/serve" {
+    metadata { evidence ["justfile", "package.json"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/justfile "justfile"
+  }
+  project.build -> project.project_catalogue "Generates project records before builds" {
+    metadata { evidence ["justfile:_project-items"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/justfile "justfile:_project-items"
+  }
+  project.project_catalogue -> project.records "Reads project metadata and writes generated collection" {
+    metadata { evidence ["scripts/generate-project-items.py:main"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/generate-project-items.py "scripts/generate-project-items.py:main"
+  }
+  ssg -> project.pages.macros "Executes supplied manifest-to-JSON utility" {
+    metadata { evidence ["pandoc/bin/extract_mathjax_macros.py:main", "justfile:_build"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/bin/extract_mathjax_macros.py "pandoc/bin/extract_mathjax_macros.py:main"
+  }
+  project.pages.macros -> pandoc "Reads external TeX macro manifest inputs" {
+    metadata { evidence ["pandoc/bin/extract_mathjax_macros.py:_read_manifest", "config/pandoc-ssg/config.toml"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/bin/extract_mathjax_macros.py "pandoc/bin/extract_mathjax_macros.py:_read_manifest"
+  }
+  project.pages.components -> project.records "Loads component registry and data sidecars" {
+    metadata { evidence ["pandoc/filters/components.lua:load_items", "pandoc/filters/components.lua:load_components_registry"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/components.lua "pandoc/filters/components.lua:load_items"
+  }
+  project.pages.components -> project.collection "Emits island mount and data URL" {
+    metadata { evidence ["pandoc/filters/components.lua:render_collection"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/filters/components.lua "pandoc/filters/components.lua:render_collection"
+  }
+  project.collection -> project.collection_math "Retypesets the filtered DOM after tick" {
+    metadata { evidence ["content/_islands/collection/Collection.svelte"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_islands/collection/Collection.svelte "content/_islands/collection/Collection.svelte"
+  }
+  project.collection_math -> mathjax "Waits for and invokes typesetPromise" {
+    metadata { evidence ["content/_islands/collection/mathjax.ts:typesetMath"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/_islands/collection/mathjax.ts "content/_islands/collection/mathjax.ts:typesetMath"
+  }
+  project.pages.templates -> mathjax "Loads CDN runtime and macro configuration" {
+    metadata { evidence ["pandoc/templates/page.html"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/templates/page.html "pandoc/templates/page.html"
+  }
+  project.pages.comments -> giscus "Embeds discussion client with pathname mapping" {
+    metadata { evidence ["pandoc/templates/comments.html"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/templates/comments.html "pandoc/templates/comments.html"
+  }
+  project.pages -> pandoc "Composes local and external filters" {
+    metadata { evidence ["pandoc/defaults/page.yaml"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/pandoc/defaults/page.yaml "pandoc/defaults/page.yaml"
+  }
+  project.demos.planar -> project.demos.algebra "Builds complexes and advances state" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/main.js "content/projects/persistent_homology_v2/src/main.js"
+  }
+  project.demos.planar -> project.demos.fixtures "Loads cloned fixture geometry and chains" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/main.js "content/projects/persistent_homology_v2/src/main.js"
+  }
+  project.demos.planar -> project.demos.readout "Updates mathematical display" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/main.js "content/projects/persistent_homology_v2/src/main.js"
+  }
+  project.demos.planar -> project.demos.adjacency "Constructs dimension-specific GPU backend" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/main.js "content/projects/persistent_homology_v2/src/main.js"
+  }
+  project.demos.spatial -> project.demos.algebra "Builds complexes and advances state" {
+    metadata { evidence ["content/projects/persistent_homology_3d/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/main.js "content/projects/persistent_homology_3d/src/main.js"
+  }
+  project.demos.spatial -> project.demos.fixtures "Loads cloned fixture geometry and chains" {
+    metadata { evidence ["content/projects/persistent_homology_3d/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/main.js "content/projects/persistent_homology_3d/src/main.js"
+  }
+  project.demos.spatial -> project.demos.readout "Updates mathematical display" {
+    metadata { evidence ["content/projects/persistent_homology_3d/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/main.js "content/projects/persistent_homology_3d/src/main.js"
+  }
+  project.demos.spatial -> project.demos.adjacency "Constructs dimension-specific GPU backend" {
+    metadata { evidence ["content/projects/persistent_homology_3d/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/main.js "content/projects/persistent_homology_3d/src/main.js"
+  }
+  project.demos.algebra.complex -> project.demos.adjacency "Uses injected adjacency compute callback" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/homology.js:buildRipsComplex"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/homology.js "content/projects/persistent_homology_v2/src/homology.js:buildRipsComplex"
+  }
+  project.demos.algebra.chains -> project.demos.algebra.smith "Reduces assembled boundary matrices" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/homology.js:computeHomology"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/homology.js "content/projects/persistent_homology_v2/src/homology.js:computeHomology"
+  }
+  project.demos.readout -> project.demos.algebra "Computes and formats finite-group data" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/readout.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/readout.js "content/projects/persistent_homology_v2/src/readout.js"
+  }
+  project.demos.planar -> project.demos.planar_view "Draws scenes and uses ticker/hit coordinates" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/main.js "content/projects/persistent_homology_v2/src/main.js"
+  }
+  project.demos.spatial -> project.demos.spatial_view "Drives frame handler and topology updates" {
+    metadata { evidence ["content/projects/persistent_homology_3d/src/main.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/main.js "content/projects/persistent_homology_3d/src/main.js"
+  }
+  project.demos.square.scene -> project.demos.square.geometry "Maps state into surface and marker coordinates" {
+    metadata { evidence ["content/projects/square_topologies_v2/js/index.js:syncAll"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/square_topologies_v2/js/index.js "content/projects/square_topologies_v2/js/index.js:syncAll"
+  }
+  project.demos.adjacency -> graphics "Invokes external browser rendering APIs" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/gpu-adjacency.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/gpu-adjacency.js "content/projects/persistent_homology_v2/src/gpu-adjacency.js"
+  }
+  project.demos.planar_view -> graphics "Invokes external browser rendering APIs" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/renderer.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/renderer.js "content/projects/persistent_homology_v2/src/renderer.js"
+  }
+  project.demos.spatial_view -> graphics "Invokes external browser rendering APIs" {
+    metadata { evidence ["content/projects/persistent_homology_3d/src/renderer-3d.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_3d/src/renderer-3d.js "content/projects/persistent_homology_3d/src/renderer-3d.js"
+  }
+  project.demos.readout -> graphics "Invokes external browser rendering APIs" {
+    metadata { evidence ["content/projects/persistent_homology_v2/src/readout.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/src/readout.js "content/projects/persistent_homology_v2/src/readout.js"
+  }
+  project.demos.square.scene -> graphics "Invokes external browser rendering APIs" {
+    metadata { evidence ["content/projects/square_topologies_v2/js/index.js"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/square_topologies_v2/js/index.js "content/projects/square_topologies_v2/js/index.js"
+  }
+  project.quality -> ssg "Uses server, browser verification and link APIs" {
+    metadata { evidence ["scripts/verify-built.ts"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/verify-built.ts "scripts/verify-built.ts"
+  }
+  project.quality -> qc "Runs browser, link and shared acceptance tools" {
+    metadata { evidence ["justfile", "package.json"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/justfile "justfile"
+  }
+  project.delivery.pipeline -> project.quality "Requires successful site acceptance before upload" {
+    metadata { evidence [".github/workflows/site.yml"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/.github/workflows/site.yml ".github/workflows/site.yml"
+  }
+  project.delivery.pipeline -> project.delivery.receiver "Sends checked tar stream and full revision over SSH" {
+    metadata { evidence [".github/workflows/site.yml"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/.github/workflows/site.yml ".github/workflows/site.yml"
+  }
+  project.delivery.receiver -> project.delivery.probes "Verifies activated origin/public artifact and rolls back on exception" {
+    metadata { evidence ["scripts/publish-site.py:receive"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py:receive"
+  }
+  project.delivery.receiver -> project.delivery.releases "Locks, stages and switches live release state" {
+    metadata { evidence ["scripts/publish-site.py:receive"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py:receive"
+  }
+  project.delivery.probes -> webhost "Fetches selected origin and public HTTPS routes" {
+    metadata { evidence ["scripts/publish-site.py:verify_public"] }
+    link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/scripts/publish-site.py "scripts/publish-site.py:verify_public"
+  }
+}
+
+views {
+  view index {
+    title "Repository and external boundaries"
+    include project, ssg, pandoc, mathjax, graphics, qc, webhost, giscus
+    autoLayout TopBottom
+  }
+  view subsystems of project {
+    title "Major subsystems"
+    include project.build, project.records, project.project_catalogue, project.pages, project.collection, project.collection_math, project.demos, project.legacy_assets, project.quality, project.delivery
+    autoLayout TopBottom
+  }
+  view boundaries {
+    title "Repository boundaries"
+    include project, ssg, pandoc, graphics, mathjax, giscus, qc, webhost
+    autoLayout TopBottom
+  }
+  view site {
+    title "Site generation and presentation"
+    include project.build, project.project_catalogue, project.records, project.pages, project.collection, project.collection_math, ssg, pandoc, mathjax
+    autoLayout TopBottom
+  }
+  view rendering {
+    title "Local page transformation responsibilities"
+    include project.pages.templates, project.pages.components, project.pages.transclusion, project.pages.theorems, project.pages.sidenotes, project.pages.macros, project.pages.comments, project.collection
+    autoLayout TopBottom
+  }
+  view math {
+    title "Shared finite-complex computation"
+    include project.demos.planar, project.demos.spatial, project.demos.algebra, project.demos.adjacency, project.demos.fixtures, project.demos.readout, graphics
+    autoLayout TopBottom
+  }
+  view matrices {
+    title "Responsibilities inside homology.js"
+    include project.demos.algebra.complex, project.demos.algebra.chains, project.demos.algebra.smith, project.demos.adjacency
+    autoLayout TopBottom
+  }
+  view scenes {
+    title "Independent browser scene implementations"
+    include project.demos.planar, project.demos.planar_view, project.demos.spatial, project.demos.spatial_view, project.demos.square.geometry, project.demos.square.scene, project.demos.legacy_cloud, project.demos.legacy_square
+    autoLayout TopBottom
+  }
+  view publication {
+    title "Checked release lifecycle"
+    include project.delivery.pipeline, project.quality, project.delivery.receiver, project.delivery.probes, project.delivery.releases, webhost
+    autoLayout TopBottom
+  }
+}
