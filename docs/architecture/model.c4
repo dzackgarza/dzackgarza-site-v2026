@@ -182,7 +182,7 @@ model {
       link https://github.com/dzackgarza/dzackgarza-site-v2026/blob/b09734d787b3a874e04ad121460d23beb5d246f5/content/projects/persistent_homology_v2/index.html "content/projects/persistent_homology_v2/index.html"
       algebra = library "Shared finite-complex and matrix engine" {
         #owned
-        description "The 680-line homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
+        description "homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
         technology "JavaScript Number arithmetic"
         metadata {
           sourcePaths ["content/projects/persistent_homology_v2/src/homology.js"]

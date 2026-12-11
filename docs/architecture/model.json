@@ -733,7 +733,7 @@
       ],
       "technology": "JavaScript Number arithmetic",
       "description": {
-        "txt": "The 680-line homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
+        "txt": "homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
       },
       "title": "Shared finite-complex and matrix engine",
       "kind": "library",
@@ -4725,7 +4725,7 @@
             "size": "md"
           },
           "description": {
-            "txt": "The 680-line homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
+            "txt": "homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
           },
           "tags": [
             "owned"
@@ -4814,7 +4814,7 @@
           "kind": "externalProcess"
         }
       ],
-      "hash": "7G2qL2MCtNsNB1fnEsY3tq9n-GQdFfbmSNGkJFq0zP4"
+      "hash": "0R8RFTEy-414pGpX2cW5DJxQ5yW12tfCTa0NywP-RSw"
     },
     "matrices": {
       "_type": "element",
@@ -4879,7 +4879,7 @@
             "size": "md"
           },
           "description": {
-            "txt": "The 680-line homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
+            "txt": "homology.js owns moving point generation, graph/complex construction, reductions, dense boundary matrices, Smith normal form, and finite-group presentation output. Both current homology applications import this same file. Subnodes identify independent responsibilities inside it."
           },
           "tags": [
             "owned"
@@ -5043,7 +5043,7 @@
           "kind": "subsystem"
         }
       ],
-      "hash": "64FFGwqLMVXsMfYyPhnjoFeO3BhdBshJDRZyME94RzA"
+      "hash": "w9fVC8dG3wBAXnxari4nJxKiL7II8JZTPRfNu3j1mM0"
     },
     "scenes": {
       "_type": "element",
