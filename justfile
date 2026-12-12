@@ -175,7 +175,7 @@ deploy: check _verify
 test-commit:
     @just -f ~/ai-review-ci/justfiles/bun.just -d . test-commit
 
-[doc("Run the push gate: commit checks plus this repo's own site suite")]
+[doc("Validate syntax of outgoing committed changes.")]
 [private]
 test-push:
     @just -f ~/ai-review-ci/justfiles/bun.just -d . test-push
