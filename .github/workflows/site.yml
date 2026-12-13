@@ -29,10 +29,19 @@ jobs:
           path: .git/lfs/objects
           key: ${{ steps.lfs-manifest.outputs.key }}
           restore-keys: site-lfs-v1-
-      - name: Hydrate and verify site assets
+      - name: Fetch missing LFS objects
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        run: git lfs fetch origin HEAD
+      - name: Verify and hydrate site assets from local objects
         run: |
-          git lfs pull
           git lfs fsck --objects HEAD
+          git lfs checkout
+          # ls-files marks an unresolved worktree pointer with "-".
+          git lfs ls-files --long > "$RUNNER_TEMP/site-lfs-files"
+          if grep -E '^[0-9a-f]{64} - ' "$RUNNER_TEMP/site-lfs-files"; then
+            echo "::error::Unresolved Git LFS pointers in site checkout"
+            exit 1
+          fi
       - name: Save hydrated LFS objects before build checks
         if: steps.lfs-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -71,7 +80,7 @@ jobs:
           git -C "$HOME/.pandoc" checkout --detach FETCH_HEAD
           git -C "$HOME/.pandoc" rev-parse HEAD
           just -f "$HOME/ai-review-ci/ci/runner.just" setup-infra
-          just setup
+          just _setup-dependencies
           bun node_modules/.bin/playwright install --with-deps chromium
       - name: Check this revision
         run: |

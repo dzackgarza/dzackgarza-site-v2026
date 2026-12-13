@@ -21,11 +21,15 @@ default:
 
 [doc("Install dependencies, generator config, and Git LFS assets")]
 [private]
-setup: _preflight
+setup: _setup-dependencies
+    git lfs pull
+
+[doc("Install dependencies and generator config without downloading Git LFS assets")]
+[private]
+_setup-dependencies: _preflight
     bun install --frozen-lockfile
     just _check-local-generator
     just _install-generator-config
-    git lfs pull
 
 [doc("Report system tools and minimum versions needed by this project")]
 [private]
