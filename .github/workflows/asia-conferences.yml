@@ -24,7 +24,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           output="$RUNNER_TEMP/asia.json"
-          python3 scripts/update-asia-conferences.py "$output"
+          source="$RUNNER_TEMP/conferences.html"
+          curl --fail --silent --show-error --location --max-time 30 --max-filesize 2000000 \
+            --header 'Accept: text/html' \
+            'https://www.hiroleetanaka.com/index.php?pageID=conferences' --output "$source"
+          python3 scripts/update-asia-conferences.py "$output" --source-file "$source"
           path="repos/$GITHUB_REPOSITORY/contents/asia.json"
           sha=$(gh api "$path?ref=asia-conference-data" --jq .sha)
           test -n "$sha"
