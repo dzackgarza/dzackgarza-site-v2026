@@ -1,6 +1,7 @@
 const panel = document.querySelector("#asia-conferences");
 const status = document.querySelector("#asia-conferences-status");
 const list = document.querySelector("#asia-conferences-events");
+let rendered = false;
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/u;
 const localToday = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(new Date());
@@ -28,13 +29,16 @@ function show(data, fallback) {
     return item;
   });
   list.replaceChildren(...items);
+  rendered = true;
   const basis = fallback ? "Saved snapshot" : "Source last checked";
   status.textContent = `${basis}: ${data.checked}.${items.length ? "" : " No upcoming or ongoing events in this snapshot."}`;
 }
 
-snapshot(panel.dataset.fallback).then((data) => show(data, true)).catch(() => {})
+snapshot(panel.dataset.fallback)
+  .then((data) => show(data, true))
+  .catch(() => { status.textContent = "Saved snapshot unavailable. Checking the latest feed…"; })
   .then(() => snapshot(panel.dataset.current))
   .then((data) => show(data, false))
   .catch(() => {
-    if (status.textContent.startsWith("Loading")) status.textContent = "The conference feed is unavailable. See the source calendar above.";
+    if (!rendered) status.textContent = "The conference feed is unavailable. See the source calendar above.";
   });
