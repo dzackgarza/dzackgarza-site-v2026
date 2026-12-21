@@ -1,0 +1,53 @@
+{
+  "checked": "2026-12-21",
+  "events": [
+    {
+      "title": "Trends in Modern Geometry: Second Series, 2027",
+      "venue": "University of Tokyo",
+      "dates": "2027 Jan 11-15",
+      "start": "2027-01-11",
+      "end": "2027-01-15",
+      "url": "https://www.ms.u-tokyo.ac.jp/~konno/Conference/Trends27.html"
+    },
+    {
+      "title": "Special year on Arithmetic Homotopy Geometry",
+      "venue": "RIMS (Kyoto, Japan)",
+      "dates": "2027 Mar 1- 2028 Apr 30",
+      "start": "2027-03-01",
+      "end": "2028-04-30",
+      "url": "https://ahgt.math.cnrs.fr/AHG-year_27-28/"
+    },
+    {
+      "title": "Complex, Algebraic, and Arithmetic Dynamics (19th MSJ-SI)",
+      "venue": "University of Tokyo",
+      "dates": "2027 Mar 8-19",
+      "start": "2027-03-08",
+      "end": "2027-03-19",
+      "url": "https://sites.google.com/view/caad2027"
+    },
+    {
+      "title": "Homotopy, rationality, and geometry",
+      "venue": "RIMS (Kyoto, Japan)",
+      "dates": "2027 Apr 1-Jun 30",
+      "start": "2027-04-01",
+      "end": "2027-06-30",
+      "url": "https://ahgt.math.cnrs.fr/AHG-year_27-28/Season-A/"
+    },
+    {
+      "title": "The homology-homotopy frontier in arithmetic geometry",
+      "venue": "RIMS (Kyoto, Japan)",
+      "dates": "2027 Sep 1-Nov 30",
+      "start": "2027-09-01",
+      "end": "2027-11-30",
+      "url": "https://ahgt.math.cnrs.fr/AHG-year_27-28/Season-B/"
+    },
+    {
+      "title": "Combinatorial arithmetic geometry",
+      "venue": "RIMS (Kyoto, Japan)",
+      "dates": "2028 Feb 1-Mar 31",
+      "start": "2028-02-01",
+      "end": "2028-03-31",
+      "url": "https://ahgt.math.cnrs.fr/AHG-year_27-28/Season-C/"
+    }
+  ]
+}

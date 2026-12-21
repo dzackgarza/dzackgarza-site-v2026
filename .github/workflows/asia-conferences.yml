@@ -1,0 +1,38 @@
+name: Refresh Asia conferences
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: asia-conference-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: scripts/update-asia-conferences.py
+          sparse-checkout-cone-mode: false
+      - name: Refresh the public data snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          output="$RUNNER_TEMP/asia.json"
+          python3 scripts/update-asia-conferences.py "$output"
+          path="repos/$GITHUB_REPOSITORY/contents/asia.json"
+          sha=$(gh api "$path?ref=asia-conference-data" --jq .sha)
+          test -n "$sha"
+          if test "$(git hash-object "$output")" = "$sha"; then
+            exit 0
+          fi
+          gh api --method PUT "$path" \
+            -f branch=asia-conference-data \
+            -f message="Refresh Asia conference list" \
+            -f sha="$sha" \
+            -f content="$(base64 -w0 "$output")" --jq .commit.sha

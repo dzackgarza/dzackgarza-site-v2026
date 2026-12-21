@@ -8,6 +8,8 @@ site:
 
 # Conferences & Workshops
 
+[Upcoming mathematics conferences in Asia](/asia-conferences/)
+
 ::: {.component type="timeline" items="activities_conferences"}
 :::
 
