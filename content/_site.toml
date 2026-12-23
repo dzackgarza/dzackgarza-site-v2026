@@ -1,5 +1,0 @@
-# Standalone project sub-sites copied verbatim (opaque passthrough). The
-# landing page at /projects/ is generated from each child directory's
-# project.toml; child project files are not compiled as site pages.
-[[passthrough]]
-path = "projects"

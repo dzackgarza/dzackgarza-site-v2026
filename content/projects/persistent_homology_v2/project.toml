@@ -1,7 +1,0 @@
-title = "Persistent Homology Lab"
-category = "Mathematical Toy"
-description = "A Vietoris-Rips explorer with PixiJS rendering and Smith normal form computations for low-dimensional integral homology."
-tags = ["Topology", "Homology", "PixiJS", "Interactive"]
-image = "/projects/persistent_homology_v2/cover.svg"
-alt = "A stylized Vietoris-Rips complex with glowing vertices, edges, and triangular faces."
-order = 12
