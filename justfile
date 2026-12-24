@@ -245,11 +245,11 @@ _build: _check-local-generator _project-items
 _check-build: _check-local-generator _project-items
     {{SSG}} check --pandoc {{PANDOC}}
 
-[doc("pandoc-ssg's `check` only validates internal links in static HTML; the collection data is rendered from content/_data/ sources such as content/_data/items/*.yaml, so external + asset links slip past it.")]
+[doc("pandoc-ssg's `check` only validates internal links in static HTML; the collection data is rendered from content/_data/ sources such as content/_data/items/*.yaml, so external + asset links slip past it. At most two requests at a time go to any one host; different hosts are asked side by side.")]
 [private]
 _check-links: _check-lychee
     lychee --no-progress --root-dir "$PWD/dist" \
-        --max-concurrency 2 --timeout 20 \
+        --host-concurrency 2 --timeout 20 \
         --accept '200,206,301,302,307,308,403' \
         --exclude-path content/assets/examples \
         --exclude-path content/assets/talks \
