@@ -2,6 +2,7 @@ name: Site
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -9,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       QC_ENFORCEMENT: all
-      DIFF_COVER_BASE: ${{ github.event.before }}
+      DIFF_COVER_BASE: ${{ github.event.before || format('{0}~1', github.sha) }}
       APT_PACKAGES: ripgrep texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -85,10 +86,12 @@ jobs:
             ~/.cache/ms-playwright
           key: ${{ steps.packages-key.outputs.key }}
           restore-keys: ${{ steps.packages-key.outputs.prefix }}
+      # The runner is thrown away afterwards, so dpkg need not flush each file to disk.
       - name: Install site and shared checks
         run: |
           mkdir -p "$HOME/apt-archives/partial"
-          printf '%s\n' "Dir::Cache::Archives \"$HOME/apt-archives\";" 'APT::Keep-Downloaded-Packages "true";' |
+          printf '%s\n' "Dir::Cache::Archives \"$HOME/apt-archives\";" 'APT::Keep-Downloaded-Packages "true";' \
+            'Dpkg::Options { "--force-unsafe-io"; };' |
             sudo tee /etc/apt/apt.conf.d/99-site-archives
           sudo apt-get update
           # shellcheck disable=SC2086 # one word per package
@@ -148,6 +151,8 @@ jobs:
           compression-level: 0
           retention-days: 1
   publish:
+    # A run started by hand repeats the checks and publishes nothing.
+    if: github.event_name == 'push'
     needs: check
     runs-on: ubuntu-latest
     environment: production
