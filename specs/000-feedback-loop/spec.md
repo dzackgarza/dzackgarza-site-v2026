@@ -85,7 +85,7 @@ optimization commit.
 ### Edge Cases
 
 - `just check` and `just verify` rebuild `dist/`; in CI the tree is built once by
-  `bun run test:ci`, whose `just deploy` runs `check` and then `_verify` on that tree.
+  `bun run test:ci`, whose `just deploy` runs the checks of `check` and `_verify` side by side on that tree.
 - The `test:push` script of `package.json` (`bun test && just check`) is run by no hook:
   `just test-push` delegates to the shared syntax check.
 - lychee makes network requests with `--max-concurrency 2 --timeout 20`; its time depends on

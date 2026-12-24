@@ -8,7 +8,7 @@ ai_review_ci_default_branch := "main"
 
 SSG := "bun run site"
 PANDOC := "pandoc"
-JUST_MIN := "1.30.0"
+JUST_MIN := "1.42.0"
 BUN_MIN := "1.2.0"
 UV_MIN := "0.7.0"
 PANDOC_MIN := "3.6.0"
@@ -164,7 +164,11 @@ serve: build
 
 [doc("Run the broad live-site readiness gate")]
 [private]
-check: _check-build _check-orphans _check-homology-fixtures _check-links
+check: _check-build _check-built
+
+[private]
+[parallel]
+_check-built: _check-orphans _check-homology-fixtures _check-links
 
 [doc("Run browser verification over the built site")]
 [private]
@@ -172,7 +176,11 @@ verify: _build _verify
 
 [doc("Rebuild and validate dist/ for static hosting")]
 [private]
-deploy: check _verify
+deploy: _check-build _verify-built
+
+[private]
+[parallel]
+_verify-built: _check-built _verify
 
 [doc("Run commit-tier QC through the central implementation")]
 [private]
@@ -248,16 +256,31 @@ _check-build: _check-local-generator _project-items
 [doc("pandoc-ssg's `check` only validates internal links in static HTML; the collection data is rendered from content/_data/ sources such as content/_data/items/*.yaml, so external + asset links slip past it. At most two requests at a time go to any one host; different hosts are asked side by side.")]
 [private]
 _check-links: _check-lychee
-    lychee --no-progress --root-dir "$PWD/dist" \
-        --host-concurrency 2 --timeout 20 \
-        --accept '200,206,301,302,307,308,403' \
-        --exclude-path content/assets/examples \
-        --exclude-path content/assets/talks \
-        --exclude-path content/projects/square_topologies \
-        --exclude-path dist/assets/examples \
-        --exclude-path dist/assets/talks \
-        --exclude-path dist/projects/square_topologies \
-        content dist
+    #!/usr/bin/env bash
+    set -euo pipefail
+    options=(
+        --no-progress --root-dir "$PWD/dist"
+        --host-concurrency 2 --timeout 20
+        --accept '200,206,301,302,307,308,403'
+        --exclude-path content/assets/examples
+        --exclude-path content/assets/talks
+        --exclude-path content/projects/square_topologies
+        --exclude-path dist/assets/examples
+        --exclude-path dist/assets/talks
+        --exclude-path dist/projects/square_topologies
+    )
+    # lychee remembers the addresses that answered, not the ones that failed: it
+    # asks a dead address again for each page that links it, one page at a time,
+    # with every retry. So first ask each distinct web address once, with the
+    # retries. The full check then finds the working ones in lychee's cache and
+    # asks the failed ones once more, naming every page that links them.
+    addresses="$(mktemp --suffix .html)"
+    trap 'rm -f "$addresses" .lycheecache' EXIT
+    rm -f .lycheecache
+    lychee "${options[@]}" --dump content dist | grep '^https\?:' | LC_ALL=C sort -u \
+        | sed 's/&/\&amp;/g; s/"/\&quot;/g; s|.*|<a href="&">link</a>|' > "$addresses"
+    lychee "${options[@]}" --cache --quiet --quiet "$addresses" > /dev/null || true
+    lychee "${options[@]}" --cache --max-retries 0 content dist
 
 [private]
 _check-lychee:
