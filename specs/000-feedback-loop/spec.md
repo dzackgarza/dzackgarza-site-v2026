@@ -88,7 +88,7 @@ optimization commit.
   `bun run test:ci`, whose `just deploy` runs the checks of `check` and `_verify` side by side on that tree.
 - The `test:push` script of `package.json` (`bun test && just check`) is run by no hook:
   `just test-push` delegates to the shared syntax check.
-- lychee makes network requests with `--max-concurrency 2 --timeout 20`; its time depends on
+- lychee makes network requests with `--host-concurrency 2 --timeout 20`, and asks each distinct address first; its time depends on
   remote hosts.
 
 ## Requirements *(mandatory)*

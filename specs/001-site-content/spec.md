@@ -28,7 +28,7 @@ P3).
 
 **Acceptance Scenarios**:
 
-1. **Given** a missing or too-old required tool (just 1.30, bun 1.2, pandoc 3.6, uv 0.7,
+1. **Given** a missing or too-old required tool (just 1.42, bun 1.2, pandoc 3.6, uv 0.7,
    git-lfs 3.0), **When** `just setup` runs, **Then** the preflight fails before installing
    dependencies, and `just doctor` names the tool and version found.
 2. **Given** `~/.pandoc` or `~/.pandoc/styles/macros/mathjax-sources.txt` is missing, **When**

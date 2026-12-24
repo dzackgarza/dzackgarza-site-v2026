@@ -23,7 +23,7 @@ just update         # bump the generator to the latest published commit
 
 Install these system tools before running the project recipes:
 
-- `just >= 1.30.0`
+- `just >= 1.42.0`
 
 - `bun >= 1.2.0`
 
