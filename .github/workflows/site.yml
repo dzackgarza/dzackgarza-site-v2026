@@ -10,6 +10,7 @@ jobs:
     env:
       QC_ENFORCEMENT: all
       DIFF_COVER_BASE: ${{ github.event.before }}
+      APT_PACKAGES: ripgrep texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -64,10 +65,34 @@ jobs:
       - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
           tool: lychee@0.24.2
+      # texlive-fonts-extra alone is a 669 MB download, and the package mirror has
+      # taken from 12 seconds to 2 hours to serve it. The packages do not change
+      # within an Ubuntu release, so apt downloads again only what was updated.
+      - name: Identify the Debian packages and the browser
+        id: packages-key
+        run: |
+          prefix="site-packages-v1-$ImageOS-$(printf '%s' "$APT_PACKAGES" | sha256sum | cut -c1-12)-"
+          {
+            echo "prefix=$prefix"
+            echo "key=$prefix$ImageVersion-${{ hashFiles('bun.lock') }}"
+          } >> "$GITHUB_OUTPUT"
+      - name: Restore the Debian packages and the browser
+        id: packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/apt-archives
+            ~/.cache/ms-playwright
+          key: ${{ steps.packages-key.outputs.key }}
+          restore-keys: ${{ steps.packages-key.outputs.prefix }}
       - name: Install site and shared checks
         run: |
+          mkdir -p "$HOME/apt-archives/partial"
+          printf '%s\n' "Dir::Cache::Archives \"$HOME/apt-archives\";" 'APT::Keep-Downloaded-Packages "true";' |
+            sudo tee /etc/apt/apt.conf.d/99-site-archives
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ripgrep texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
+          # shellcheck disable=SC2086 # one word per package
+          sudo apt-get install -y --no-install-recommends $APT_PACKAGES
           mkdir -p "$HOME/texmf/tex/lualatex/luahyperbolic"
           curl -fsSL https://github.com/dmegy/luahyperbolic/archive/1c6e625089ca4847e75ebc7e514679cfc30c9b1d.tar.gz |
             tar -xz --strip-components=1 -C "$HOME/texmf/tex/lualatex/luahyperbolic" --wildcards '*/luahyperbolic.sty' '*/lua'
@@ -82,12 +107,30 @@ jobs:
           just -f "$HOME/ai-review-ci/ci/runner.just" setup-infra
           just _setup-dependencies
           bun node_modules/.bin/playwright install --with-deps chromium
+          sudo chown -R "$USER" "$HOME/apt-archives"
+          rm -rf "$HOME/apt-archives/partial" "$HOME/apt-archives/lock"
+      - name: Save the Debian packages and the browser before the checks
+        if: steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/apt-archives
+            ~/.cache/ms-playwright
+          key: ${{ steps.packages-key.outputs.key }}
       - name: Check this revision
         run: |
           git rev-parse HEAD > content/assets/site-revision.txt
           just test-ci
           test "$(cat dist/assets/site-revision.txt)" = "$GITHUB_SHA"
           tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+      - name: Print the output of each failed check
+        if: failure() && hashFiles('.qc-triage/results.json') != ''
+        run: |
+          jq -r '.checks[] | select(.status == "failed") | .log' .qc-triage/results.json | while read -r log; do
+            echo "::group::$log"
+            cat ".qc-triage/$log"
+            echo "::endgroup::"
+          done
       - name: Keep failed check diagnostics
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
