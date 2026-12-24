@@ -1,20 +1,26 @@
 name: Try links
-on:
-  push:
-    branches: [ci/try-links]
-permissions: {}
+on: {push: {branches: [ci/try-links]}}
+permissions: {contents: read}
 jobs:
   try:
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3, 4]}}
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          while read -r url; do
-            echo "$(curl -sSL -m 25 -A 'lychee/0.23.0' -o /tmp/f -w '%{http_code} %{content_type} %{size_download} %{url_effective}' "$url" 2>&1) <- $url"
-            head -c 5 /tmp/f; echo
-          done <<'URLS'
-          https://web.archive.org/web/2020/https://www.mi.fu-berlin.de/en/math/groups/arithmetic_geometry/teaching/exercises/Altman_-Kleiman---A-term-of-commutative-algebra-_2017_.pdf
-          https://web.mit.edu/18.705/www/13Ed.pdf
-          https://hdl.handle.net/1721.1/116075.2
-          https://webusers.imj-prg.fr/~antoine.chambert-loir/enseignement/2014-15/ga/commalg.pdf
-          URLS
+          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz | tar xz --strip-components=1
+          sed 's/&/\&amp;/g; s/"/\&quot;/g; s|.*|<a href="&">link</a>|' .github/addresses.txt > a.html
+          curl -s https://api.ipify.org; echo
+          for pass in 1 2 3; do
+            start=$SECONDS; retries=3; [ $pass = 3 ] && retries=0
+            ./lychee --no-progress --host-concurrency 2 --timeout 20 --accept '200,206,301,302,307,308,403' --cache --max-retries $retries --format json a.html > r.json || true
+            echo "== pass $pass $((SECONDS-start)) s"
+            jq -r '.timeout_map[]?[]?.url, (.error_map[]?[]? | "\(.status.code // .status.text) \(.url)")' r.json
+            echo "403s: $(grep -c ',403,' .lycheecache)"
+          done
+          grep ',403,' .lycheecache
+          jq -r '.timeout_map[]?[]?.url' r.json | while read -r u; do
+            echo "$u"
+            curl -sS -o /dev/null -m 40 -w '%{http_code} dns %{time_namelookup} tcp %{time_connect} tls %{time_appconnect} first byte %{time_starttransfer} ip %{remote_ip}\n' "$u" || true
+          done
