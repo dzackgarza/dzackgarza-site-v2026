@@ -120,12 +120,25 @@ jobs:
             ~/apt-archives
             ~/.cache/ms-playwright
           key: ${{ steps.packages-key.outputs.key }}
+      # When each outside address last answered: see scripts/link-answers.py.
+      - name: Restore the link check's past answers
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .link-answers.csv
+          key: site-link-answers-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: site-link-answers-v1-
       - name: Check this revision
         run: |
           git rev-parse HEAD > content/assets/site-revision.txt
           just test-ci
           test "$(cat dist/assets/site-revision.txt)" = "$GITHUB_SHA"
           tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+      - name: Save the link check's answers
+        if: ${{ !cancelled() && hashFiles('.link-answers.csv') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .link-answers.csv
+          key: site-link-answers-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Print the output of each failed check
         if: failure() && hashFiles('.qc-triage/results.json') != ''
         run: |

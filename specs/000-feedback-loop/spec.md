@@ -90,6 +90,10 @@ optimization commit.
   `just test-push` delegates to the shared syntax check.
 - lychee makes network requests with `--host-concurrency 2 --timeout 20`, and asks each distinct address first; its time depends on
   remote hosts.
+- An outside host that is down is not a dead link. An address that times out or gets a 429 or
+  5xx answer is reported without failing `just check` if it answered within the last 14 days
+  (`scripts/link-answers.py`; CI keeps the record between runs). An address with no such answer
+  on record fails, as do 404, 410 and unknown hosts, always.
 
 ## Requirements *(mandatory)*
 

@@ -272,18 +272,20 @@ _check-links: _check-lychee
     # lychee remembers the addresses that answered, not the ones that failed: it
     # asks a dead address again for each page that links it, one page at a time,
     # with every retry. So first ask each distinct web address once, with the
-    # retries, and the ones that failed a second time: a slow host, such as the
-    # Wayback Machine, often answers then. The full check finds the working ones
-    # in lychee's cache and asks the failed ones once more, naming every page
-    # that links them.
+    # retries, and the ones that failed a second time. scripts/link-answers.py
+    # then tells a host that is down now from a dead link. The full check finds
+    # the working addresses in lychee's cache and asks the failed ones once more,
+    # naming every page that links them.
     addresses="$(mktemp --suffix .html)"
-    trap 'rm -f "$addresses" .lycheecache' EXIT
+    report="$(mktemp --suffix .json)"
+    trap 'rm -f "$addresses" "$report" .lycheecache' EXIT
     rm -f .lycheecache
     lychee "${options[@]}" --dump content dist | grep '^https\?:' | LC_ALL=C sort -u \
         | sed 's/&/\&amp;/g; s/"/\&quot;/g; s|.*|<a href="&">link</a>|' > "$addresses"
-    ask() { lychee "${options[@]}" --cache --quiet --quiet "$addresses" > /dev/null; }
+    ask() { lychee "${options[@]}" --cache --quiet --quiet --format json "$addresses" > "$report"; }
     ask || ask || true
-    lychee "${options[@]}" --cache --max-retries 0 content dist
+    python3 scripts/link-answers.py .link-answers.csv .lycheecache "$report"
+    lychee "${options[@]}" --cache --max-cache-age 14d --max-retries 0 content dist
 
 [private]
 _check-lychee:
