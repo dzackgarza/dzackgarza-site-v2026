@@ -133,7 +133,7 @@ Inspired by the following Twitter thread:
 
 ### Altman-Kleiman, A Term of Commutative Algebra
 
-<https://dspace.mit.edu/handle/1721.1/116075.2>
+<https://web.archive.org/web/20210118151932/https://www.mi.fu-berlin.de/en/math/groups/arithmetic_geometry/teaching/exercises/Altman_-Kleiman---A-term-of-commutative-algebra-_2017_.pdf>
 
 ###  Atiyah and MacDonald, Introduction to Commutative Algebra
 
