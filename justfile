@@ -272,14 +272,17 @@ _check-links: _check-lychee
     # lychee remembers the addresses that answered, not the ones that failed: it
     # asks a dead address again for each page that links it, one page at a time,
     # with every retry. So first ask each distinct web address once, with the
-    # retries. The full check then finds the working ones in lychee's cache and
-    # asks the failed ones once more, naming every page that links them.
+    # retries, and the ones that failed a second time: a slow host, such as the
+    # Wayback Machine, often answers then. The full check finds the working ones
+    # in lychee's cache and asks the failed ones once more, naming every page
+    # that links them.
     addresses="$(mktemp --suffix .html)"
     trap 'rm -f "$addresses" .lycheecache' EXIT
     rm -f .lycheecache
     lychee "${options[@]}" --dump content dist | grep '^https\?:' | LC_ALL=C sort -u \
         | sed 's/&/\&amp;/g; s/"/\&quot;/g; s|.*|<a href="&">link</a>|' > "$addresses"
-    lychee "${options[@]}" --cache --quiet --quiet "$addresses" > /dev/null || true
+    ask() { lychee "${options[@]}" --cache --quiet --quiet "$addresses" > /dev/null; }
+    ask || ask || true
     lychee "${options[@]}" --cache --max-retries 0 content dist
 
 [private]
