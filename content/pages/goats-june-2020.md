@@ -146,7 +146,7 @@ Rooms:
 
 # Participant Information
 
-> Adapted from the [Knot Online Seminar](https://lrobert.perso.math.cnrs.fr/join-kos.html)
+> Adapted from the [Knot Online Seminar](https://k-os.math.ethz.ch/join-kos.html)
 
 ## To Join the Meeting
 
