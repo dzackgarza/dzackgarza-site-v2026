@@ -45,7 +45,9 @@ def without_answer(report: Path) -> set[str]:
     if not report.stat().st_size:
         return set()
     found = json.loads(report.read_text())
-    timeouts = {entry["url"] for page in found["timeout_map"].values() for entry in page}
+    timeouts = {
+        entry["url"] for page in found["timeout_map"].values() for entry in page
+    }
     errors = [entry for page in found["error_map"].values() for entry in page]
     codes = {entry["url"]: entry["status"].get("code", 0) for entry in errors}
     return timeouts | {url for url, code in codes.items() if code == 429 or code >= 500}
