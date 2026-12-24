@@ -17,7 +17,14 @@ try {
   // `just _check-links` asks every outside address in dist and knows a host that
   // is down from a dead link, so here only a link within the site is a failure.
   const broken = links.filter((link) => link.target.startsWith("/"));
-  if (findings.length || broken.length) process.exitCode = 1;
+  // The comment widget's server answers 404 for a post nobody has commented on.
+  // The widget loads when it comes near the screen, so short posts ask at once.
+  const defects = findings.filter(
+    ({ issue, detail }) =>
+      issue !== "console-error" ||
+      !/ 404 .*https:\/\/giscus\.app\/api\/discussions\?/.test(detail),
+  );
+  if (defects.length || broken.length) process.exitCode = 1;
 } finally {
   server.stop();
 }

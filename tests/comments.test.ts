@@ -56,10 +56,10 @@ test("giscus points at real GitHub node IDs, not configurator placeholders", () 
   expect(data.get("category-id")).toMatch(/^DIC_[A-Za-z0-9_-]+$/);
 });
 
-test("giscus loads lazily so the deploy gate stays green", () => {
-  // giscus answers HTTP 404 for a page whose discussion does not exist yet, and
-  // `pandoc-ssg verify` fails the build on any console error. Eager loading
-  // therefore breaks `just deploy` on every post that has no comments yet.
+test("giscus loads lazily", () => {
+  // giscus answers HTTP 404 for a page whose discussion does not exist yet.
+  // Lazy loading asks it only when a reader comes near the comments; on a short
+  // post that is at once, so `scripts/verify-built.ts` passes that one answer.
   expect(giscusDataAttributes().get("loading")).toBe("lazy");
 });
 

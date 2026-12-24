@@ -98,6 +98,9 @@ optimization commit.
 - `scripts/verify-built.ts` prints every link of a served page that does not resolve, and fails
   for one within the site. Outside addresses are `_check-links`' to judge: it asks every one in
   `dist/`, by the rule above.
+- giscus answers 404 for a post nobody has commented on yet, and a short post loads the widget
+  at once. `scripts/verify-built.ts` prints that answer and does not fail on it. Every other
+  console error fails, a 404 for any other address included.
 
 ## Requirements *(mandatory)*
 
