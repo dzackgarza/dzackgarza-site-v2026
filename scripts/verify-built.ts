@@ -14,7 +14,10 @@ try {
   for (const finding of [...findings, ...links]) {
     process.stderr.write(`${JSON.stringify(finding)}\n`);
   }
-  if (findings.length || links.length) process.exitCode = 1;
+  // `just _check-links` asks every outside address in dist and knows a host that
+  // is down from a dead link, so here only a link within the site is a failure.
+  const broken = links.filter((link) => link.target.startsWith("/"));
+  if (findings.length || broken.length) process.exitCode = 1;
 } finally {
   server.stop();
 }

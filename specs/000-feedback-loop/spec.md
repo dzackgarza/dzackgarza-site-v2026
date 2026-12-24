@@ -95,6 +95,9 @@ optimization commit.
   counted from its last answer or, if it never answered, from the first time it was asked
   (`scripts/link-answers.py`; CI keeps the record between runs). 404, 410 and unknown hosts
   fail at once.
+- `scripts/verify-built.ts` prints every link of a served page that does not resolve, and fails
+  for one within the site. Outside addresses are `_check-links`' to judge: it asks every one in
+  `dist/`, by the rule above.
 
 ## Requirements *(mandatory)*
 
