@@ -100,7 +100,7 @@ Project landing-page data is generated from `content/projects/*/project.toml` by
 
 ## Production
 
-A push to `main` runs the shared Bun CI profile with all checks enforced. The site check builds once. The orphan, link and browser checks read that build, and the production job sends the resulting archive to the existing nginx origin. The running revision is available at [assets/site-revision.txt](https://dzackgarza.com/assets/site-revision.txt).
+A push to `main` runs the shared Bun CI profile with all checks enforced. The site check builds once. The orphan, link and browser checks read that build, and the production job sends the resulting archive to the existing nginx origin. A push asks only the outside addresses without a recorded answer from the last 14 days; a daily run asks all of them and publishes nothing. The running revision is available at [assets/site-revision.txt](https://dzackgarza.com/assets/site-revision.txt).
 
 The GitHub `production` environment supplies `SITE_DESTINATION`, the pinned SSH `SITE_HOST_KEY`, and the restricted `SITE_PUBLISH_KEY`. The corresponding host key entry in the publisher's `authorized_keys` forces `python3 ~/.local/lib/site-publish.py` and disables forwarding. Install the repository's `scripts/publish-site.py` there when updating the receiver.
 

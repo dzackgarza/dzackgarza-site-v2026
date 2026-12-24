@@ -276,11 +276,15 @@ _check-links: _check-lychee
     # then tells a host that is down now from a dead link. The full check finds
     # the working addresses in lychee's cache and asks the failed ones once more,
     # naming every page that links them.
+    # An address with a recorded answer from the last 14 days is asked again only
+    # with OUTSIDE_LINKS=all, which the daily run sets.
     addresses="$(mktemp --suffix .html)"
     report="$(mktemp --suffix .json)"
     trap 'rm -f "$addresses" "$report" .lycheecache' EXIT
     rm -f .lycheecache
-    lychee "${options[@]}" --dump content dist | grep '^https\?:' | LC_ALL=C sort -u \
+    choose=(python3 scripts/link-answers.py .link-answers.csv)
+    if [[ "${OUTSIDE_LINKS:-new}" == all ]]; then choose=(cat); fi
+    lychee "${options[@]}" --dump content dist | grep '^https\?:' | LC_ALL=C sort -u | "${choose[@]}" \
         | sed 's/&/\&amp;/g; s/"/\&quot;/g; s|.*|<a href="&">link</a>|' > "$addresses"
     ask() { lychee "${options[@]}" --cache --quiet --quiet --format json "$addresses" > "$report"; }
     ask || ask || true

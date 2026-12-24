@@ -89,15 +89,20 @@ optimization commit.
 - The `test:push` script of `package.json` (`bun test && just check`) is run by no hook:
   `just test-push` delegates to the shared syntax check.
 - lychee makes network requests with `--host-concurrency 2 --timeout 20`, and asks each distinct address first; its time depends on
-  remote hosts.
+  remote hosts. So it asks only the addresses without a recorded answer from the last 14 days
+  (`scripts/link-answers.py`), which on a push are the ones that push added. With
+  `OUTSIDE_LINKS=all`, set by the daily run of `site.yml`, it asks every one. Links within the
+  site are checked each time.
+- A recorded address that dies fails the daily run the next day. It fails a push only once its
+  last answer is 14 days old.
 - An outside host that is down is not a dead link. An address that times out or gets a 429 or
   5xx answer is reported without failing `just check` until it has given no answer for 14 days,
   counted from its last answer or, if it never answered, from the first time it was asked
   (`scripts/link-answers.py`; CI keeps the record between runs). 404, 410 and unknown hosts
-  fail at once.
+  fail the run that asks at once.
 - `scripts/verify-built.ts` prints every link of a served page that does not resolve, and fails
-  for one within the site. Outside addresses are `_check-links`' to judge: it asks every one in
-  `dist/`, by the rule above.
+  for one within the site. Outside addresses are `_check-links`' to judge: it covers every one in
+  `dist/`, by the rules above.
 - giscus answers 404 for a post nobody has commented on yet, and a short post loads the widget
   at once. `scripts/verify-built.ts` prints that answer and does not fail on it. Every other
   console error fails, a 404 for any other address included.

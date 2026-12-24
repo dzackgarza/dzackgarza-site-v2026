@@ -2,6 +2,10 @@ name: Site
 on:
   push:
     branches: [main]
+  # Asks every outside address again. A push asks only the ones without a recorded
+  # answer from the last 14 days, which are the ones it added.
+  schedule:
+    - cron: '23 21 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       QC_ENFORCEMENT: all
+      OUTSIDE_LINKS: ${{ github.event_name == 'push' && 'new' || 'all' }}
       DIFF_COVER_BASE: ${{ github.event.before || format('{0}~1', github.sha) }}
       APT_PACKAGES: ripgrep texlive-luatex texlive-latex-extra texlive-pictures texlive-science texlive-fonts-extra pdf2svg
     steps:
@@ -132,7 +137,8 @@ jobs:
           git rev-parse HEAD > content/assets/site-revision.txt
           just test-ci
           test "$(cat dist/assets/site-revision.txt)" = "$GITHUB_SHA"
-          tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+          # Most of the site is PDFs and pictures, which gzip hardly shrinks.
+          tar -I 'gzip -1' -cf "$RUNNER_TEMP/site.tar.gz" -C dist .
       - name: Save the link check's answers
         if: ${{ !cancelled() && hashFiles('.link-answers.csv') != '' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -164,7 +170,7 @@ jobs:
           compression-level: 0
           retention-days: 1
   publish:
-    # A run started by hand repeats the checks and publishes nothing.
+    # A daily run or one started by hand repeats the checks and publishes nothing.
     if: github.event_name == 'push'
     needs: check
     runs-on: ubuntu-latest
