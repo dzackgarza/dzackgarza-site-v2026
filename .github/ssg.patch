@@ -1,0 +1,50 @@
+diff --git a/src/verify.ts b/src/verify.ts
+index edc357d..b909570 100644
+--- a/src/verify.ts
++++ b/src/verify.ts
+@@ -32,7 +32,8 @@ export interface VerifyOptions {
+  *   undefined-macro    — rendered math retains a literal \controlSequence (an
+  *                        undefined macro or unrendered TeX; MathJax raises no
+  *                        mjx-merror for these)
+- *   console-error      — the page logged a console error
++ *   console-error      — the page logged a console error; for a resource that
++ *                        failed to load the detail ends with its address
+  *   page-error         — an uncaught exception fired on the page
+  *
+  * Returns one finding per (url, issue, detail), sorted; empty means all pages
+@@ -73,7 +74,9 @@ async function verifyPage(
+   let pageErrors: string[] = [];
+   page.on("console", (m: ConsoleMessage) => {
+     if (m.type() === "error") {
+-      consoleErrors.push(m.text());
++      // A failed resource is named only by the message's location.
++      let failedResource = m.text().startsWith("Failed to load resource");
++      consoleErrors.push(failedResource ? `${m.text()} ${m.location().url}` : m.text());
+     }
+   });
+   page.on("pageerror", (e: Error) => {
+diff --git a/tests/verify.test.ts b/tests/verify.test.ts
+index 00d37a3..251118f 100644
+--- a/tests/verify.test.ts
++++ b/tests/verify.test.ts
+@@ -19,6 +19,8 @@ function page(body: string): string {
+ const PAGES: Record<string, string> = {
+   good: page("<h1>fine</h1>"),
+   console: page('<h1>e</h1><script>console.error("boom")</script>'),
++  // A blocking script: its failure is logged before the page counts as loaded.
++  missingscript: page('<h1>e</h1><script src="/missing.js"></script>'),
+   // Third-party embeds (YouTube) log a "Permissions policy violation" when they
+   // use a feature the host page does not grant (e.g. compute-pressure). Verify
+   // reports that browser-console failure in the same console-error channel as
+@@ -94,6 +96,11 @@ describe("O15: browser verification catches runtime defects", () => {
+     expect(forUrl("/console/")).toContain("console-error");
+   });
+ 
++  test("a resource that fails to load is reported with its address", () => {
++    let details = findings.filter((f) => f.url.endsWith("/missingscript/")).map((f) => f.detail);
++    expect(details.some((d) => d.endsWith("/missing.js"))).toBe(true);
++  });
++
+   test("a third-party permissions-policy violation is reported as a console error", () => {
+     expect(forUrl("/permpolicy/")).toContain("console-error");
+   });
