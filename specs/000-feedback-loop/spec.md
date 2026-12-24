@@ -91,9 +91,10 @@ optimization commit.
 - lychee makes network requests with `--host-concurrency 2 --timeout 20`, and asks each distinct address first; its time depends on
   remote hosts.
 - An outside host that is down is not a dead link. An address that times out or gets a 429 or
-  5xx answer is reported without failing `just check` if it answered within the last 14 days
-  (`scripts/link-answers.py`; CI keeps the record between runs). An address with no such answer
-  on record fails, as do 404, 410 and unknown hosts, always.
+  5xx answer is reported without failing `just check` until it has given no answer for 14 days,
+  counted from its last answer or, if it never answered, from the first time it was asked
+  (`scripts/link-answers.py`; CI keeps the record between runs). 404, 410 and unknown hosts
+  fail at once.
 
 ## Requirements *(mandatory)*
 

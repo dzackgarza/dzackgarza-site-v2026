@@ -5,13 +5,14 @@ usage: link-answers.py ANSWERS CACHE REPORT
 
 CACHE is lychee's cache of this run: the addresses that answered just now.
 REPORT is lychee's JSON report of the addresses that failed just now.
-ANSWERS records when each address last answered, over the past runs.
+ANSWERS records when each address last answered, over the past runs, and for one
+that never has, when it was first asked.
 
-An address that got no answer from its host now (a timeout, 429 or 5xx) but did
-answer within the last MAX_AGE_DAYS is printed and added to CACHE, so the full
-check does not fail for it. Every other failure stays one: 404, 410, an unknown
-host, and a host that has not answered for MAX_AGE_DAYS. ANSWERS is rewritten. On a GitHub
-runner the addresses are also listed on the run's summary page.
+An address that got no answer from its host now (a timeout, 429 or 5xx) is
+printed and added to CACHE, so the full check does not fail for it, until its
+host has given no answer for MAX_AGE_DAYS. Every other failure stays one at
+once: 404, 410 and an unknown host. ANSWERS is rewritten. On a GitHub runner the
+addresses are also listed on the run's summary page.
 """
 
 import csv
@@ -23,6 +24,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 MAX_AGE_DAYS = 14
+NEVER = "0"  # the status of an address that has not answered yet
 
 
 def read(path: Path) -> dict[str, tuple[str, int]]:
@@ -54,19 +56,30 @@ def without_answer(report: Path) -> set[str]:
 
 
 answers_path, cache_path, report_path = map(Path, sys.argv[1:])
-oldest = time.time() - MAX_AGE_DAYS * 86400
+today = int(time.time())
+oldest = today - MAX_AGE_DAYS * 86400
 now = read(cache_path)
-earlier = {url: row for url, row in read(answers_path).items() if row[1] >= oldest}
-write(answers_path, earlier | now)
+silent = without_answer(report_path) - now.keys()
+# An old row goes only once its address is no longer linked or answers again:
+# dropping it for a silent address would start that address's days over.
+earlier = {
+    url: row
+    for url, row in read(answers_path).items()
+    if row[1] >= oldest or url in silent
+}
+since = {url: earlier.get(url, (NEVER, today)) for url in silent}
+write(answers_path, earlier | since | now)
 
-for url in sorted(without_answer(report_path) - now.keys()):
-    if url in earlier:
-        now[url] = earlier[url]
-        day = datetime.fromtimestamp(earlier[url][1], UTC).date()
-        note = f"No answer now, last answered on {day}: {url}"
-        print(note)
-        with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as summary:
-            print(f"- {note}", file=summary)
+for url, (status, when) in sorted(since.items()):
+    if when < oldest:
+        continue
+    now[url] = (status, when)
+    day = datetime.fromtimestamp(when, UTC).date()
+    known = "first asked" if status == NEVER else "last answered"
+    note = f"No answer now, {known} on {day}: {url}"
+    print(note)
+    with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as summary:
+        print(f"- {note}", file=summary)
 
 # lychee asks an address again when its cached status is an error, even one that
 # --accept allows, such as 403. It was accepted in this run already.
